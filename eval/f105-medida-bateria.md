@@ -71,6 +71,18 @@ Na r1 do A3, a pergunta **B106** voltou com `HTTPError: HTTP Error 500` (a 106ª
 - Depois do A6 e do juiz, cada pergunta com erro de sistema (do A3 ou do A6) é refeita **uma vez**, no mesmo degrau, com o mesmo código e o mesmo juiz, e o resultado sai numa linha à parte: "com as perguntas refeitas". O relatório mostra os dois números, e nenhuma outra pergunta é refeita.
 - A refação é contada como execução, na tabela abaixo.
 
+## Decisão do dono: consertar o reranker e rodar a bateria de novo (28/11/2026)
+
+Os dois erros do A3 (B106 e B120) são HTTP 500 no `/v1/rerank`, confirmados no log do llama-swap. É a dívida da F9.3: o reranker roda com `-c 4096`, e uma chamada de 24 Pais longos estoura o contexto. O reranker só atua na consulta, então o conserto não exige reindexar. O dono decidiu: "pode esperar a bateria terminar, fazer esse conserto e depois rodar a bateria de novo". Fica registrado antes de tudo:
+
+1. **A r1 termina como está**: A3, A6, juiz, relatório e a refação das perguntas com erro, como na seção acima. Os números da r1 são os da v1 (`v1.0.0`) e não mudam.
+2. **Conserto (v1.0.1)**, com aceite fixado agora:
+   - config do reranker em `infra/llama-swap.yaml` com contexto por documento de pelo menos 4.096 tokens (`-c` e `-np` explícitos);
+   - cliente Python (`indexer.reranker`) e TS (`api/src/llm/cliente.ts`): num erro HTTP do rerank, refazer em duas metades; se uma metade ainda falhar, os Pais dela ficam com a ordem da recuperação, sem nota, e a falha é contada no resultado;
+   - **aceite:** as chamadas de rerank das perguntas que falharam (B106 e B120, e outras que falharem na r1) voltam 200 com o conserto; o rerank de 24 Pais mantém o limite de 2 s do ADR-023 na mediana das 20 perguntas de `eval/perguntas_latencia.txt`; a suíte `interface` do Playwright continua verde.
+3. **r2 da bateria**: o A3 e o A6 nas mesmas 150 perguntas congeladas, com o mesmo juiz, a mesma regra de rodada inválida e os nomes `f105r2-a3` e `f105r2-a6`. As linhas da r2 entram na tabela de execuções antes de rodar.
+4. **Relatório:** a r1 (v1.0.0) e a r2 (v1.0.1) lado a lado, sem misturar. O README traz as duas, e diz qual é qual.
+
 ## Execuções (toda rodada é contada)
 
 | Rodada | Degrau | Início | Resultado | Notas |
