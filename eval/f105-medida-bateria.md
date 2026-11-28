@@ -63,6 +63,14 @@ Mesmas colunas de `eval/golden.csv`. Mesma proporção de categorias das 60:
 
 O texto fixo das ressalvas do relatório (`indexer.f105 relatorio`) dizia "O juiz é o mesmo Qwen local da v1". Isso está errado: o juiz desta medida e da v1 é o Gemma 4 26B-A4B (`MODELO_JUIZ` em `indexer/avaliar.py`, ADR-028). Só a frase mudou. Nenhum cálculo, pergunta ou métrica foi alterado.
 
+## Pedido do dono durante a r1 (28/11/2026)
+
+Na r1 do A3, a pergunta **B106** voltou com `HTTPError: HTTP Error 500` (a 106ª, a primeira com erro). Pela regra acima, abaixo de 5% ela conta como zero e é listada. O dono pediu: "anota essa pergunta e no final da bateria refaz ela". Fica registrado antes de refazer:
+
+- A regra fixada não muda. O número oficial é o da r1, com a pergunta com erro valendo zero.
+- Depois do A6 e do juiz, cada pergunta com erro de sistema (do A3 ou do A6) é refeita **uma vez**, no mesmo degrau, com o mesmo código e o mesmo juiz, e o resultado sai numa linha à parte: "com as perguntas refeitas". O relatório mostra os dois números, e nenhuma outra pergunta é refeita.
+- A refação é contada como execução, na tabela abaixo.
+
 ## Execuções (toda rodada é contada)
 
 | Rodada | Degrau | Início | Resultado | Notas |
