@@ -326,7 +326,8 @@ def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
         "a cair em páginas de tabelas e transações, e a amostra delas não representa o documento inteiro.",
         "- Uma execução por degrau: o IC mede a incerteza da amostra de perguntas, não a variância do modelo "
         "nem a do juiz.",
-        "- O juiz é o mesmo Qwen local da v1, sem calibração humana nesta bateria.",
+        "- O juiz é o mesmo da v1, Gemma 4 26B-A4B, calibrado na F3.4 contra 20 rótulos manuais (ADR-030); "
+        "nesta bateria não houve calibração humana nova.",
         "- Mesma máquina e mesmo índice da v1; a latência vale para esta máquina.",
     ]
     destino = raiz / "eval" / "resultados" / "f105-bateria.md"

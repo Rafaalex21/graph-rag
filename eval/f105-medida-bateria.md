@@ -59,7 +59,13 @@ Mesmas colunas de `eval/golden.csv`. Mesma proporção de categorias das 60:
 - Nenhuma das 150 perguntas foi rodada no sistema antes deste commit.
 - Relatório: `uv run python -m indexer.f105 relatorio` (lê `eval/resultados/f105-a3.json` e `f105-a6.json` e as pastas em `data/avaliacao/`), testado antes com notas sintéticas fora do repositório.
 
+## Correção antes de rodar (28/11/2026)
+
+O texto fixo das ressalvas do relatório (`indexer.f105 relatorio`) dizia "O juiz é o mesmo Qwen local da v1". Isso está errado: o juiz desta medida e da v1 é o Gemma 4 26B-A4B (`MODELO_JUIZ` em `indexer/avaliar.py`, ADR-028). Só a frase mudou. Nenhum cálculo, pergunta ou métrica foi alterado.
+
 ## Execuções (toda rodada é contada)
 
 | Rodada | Degrau | Início | Resultado | Notas |
 |---|---|---|---|---|
+| r1 | A3 | 28/11/2026 | registrada antes de rodar | `uv run python -m indexer.avaliar executar --degrau a3 --nome f105-a3 --golden ../eval/golden_f105.csv`, que gera e julga no mesmo processo. Antes disso: relógio conferido com a internet, `git fsck` limpo, 7.463 arquivos de cache válidos, SignalRGB fechado. Só o Neo4j e o llama-swap no ar. |
+| r1 | A6 | 28/11/2026 | registrada antes de rodar | `npm run avaliar:ablacao -- --degrau a6 --nome f105-a6 --golden eval/golden_f105.csv`, depois `uv run python -m indexer.avaliar executar --degrau a6 --nome f105-a6 --golden ../eval/golden_f105.csv`, que julga. Roda depois do A3, na mesma pilha. |
