@@ -87,5 +87,5 @@ Os dois erros do A3 (B106 e B120) são HTTP 500 no `/v1/rerank`, confirmados no 
 
 | Rodada | Degrau | Início | Resultado | Notas |
 |---|---|---|---|---|
-| r1 | A3 | 28/11/2026 | registrada antes de rodar | `uv run python -m indexer.avaliar executar --degrau a3 --nome f105-a3 --golden ../eval/golden_f105.csv`, que gera e julga no mesmo processo. Antes disso: relógio conferido com a internet, `git fsck` limpo, 7.463 arquivos de cache válidos, SignalRGB fechado. Só o Neo4j e o llama-swap no ar. |
+| r1 | A3 | 28/11/2026 | registrada antes de rodar | `uv run python -m indexer.avaliar executar --degrau a3 --nome f105-a3 --golden ../eval/golden_f105.csv`, que gera e julga no mesmo processo. Antes disso: relógio conferido com a internet, `git fsck` limpo, 7.463 arquivos de cache válidos, SignalRGB fechado. Só o Neo4j e o llama-swap no ar. **Pausada às 14:35 a pedido do dono** (precisou do PC), no juiz do A3, com as 150 respostas geradas e 138 julgadas; juízo íntegro (nenhuma linha cortada). Retoma pelo mesmo comando, que pula as já julgadas. |
 | r1 | A6 | 28/11/2026 | registrada antes de rodar | `npm run avaliar:ablacao -- --degrau a6 --nome f105-a6 --golden eval/golden_f105.csv`, depois `uv run python -m indexer.avaliar executar --degrau a6 --nome f105-a6 --golden ../eval/golden_f105.csv`, que julga. Roda depois do A3, na mesma pilha. |
