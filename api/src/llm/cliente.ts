@@ -352,9 +352,33 @@ export class ClienteLlm {
     return vetor;
   }
 
-  /** Nota de relevância de cada texto para a pergunta, na ordem de entrada (maior é mais relevante). */
-  async rerank(pergunta: string, textos: string[], opcoes: OpcoesRerank = {}): Promise<number[]> {
+  /**
+   * Nota de relevância de cada texto para a pergunta, na ordem de entrada (maior é mais relevante).
+   * v1.0.1 (F10.5): se o servidor responder com erro HTTP (ex.: 500 "context size exceeded" com Pais longos), a
+   * chamada com dois ou mais textos é refeita em duas metades; os textos de uma metade que ainda falhar voltam `null` (sem nota), e quem chama
+   * os deixa na ordem da busca. Outros erros (fora do ar, tempo, cancelamento, resposta inválida) continuam subindo.
+   */
+  async rerank(pergunta: string, textos: string[], opcoes: OpcoesRerank = {}): Promise<(number | null)[]> {
     if (textos.length === 0) return [];
+    try {
+      return await this.rerankUmaVez(pergunta, textos, opcoes);
+    } catch (e) {
+      if (!(e instanceof LlmHttpError) || textos.length < 2) throw e; // um texto só não tem como dividir
+    }
+    const meio = Math.ceil(textos.length / 2);
+    const saida: (number | null)[] = [];
+    for (const parte of [textos.slice(0, meio), textos.slice(meio)]) {
+      try {
+        saida.push(...(await this.rerankUmaVez(pergunta, parte, opcoes)));
+      } catch (e) {
+        if (!(e instanceof LlmHttpError)) throw e;
+        saida.push(...parte.map(() => null));
+      }
+    }
+    return saida;
+  }
+
+  private async rerankUmaVez(pergunta: string, textos: string[], opcoes: OpcoesRerank): Promise<number[]> {
     const corpo = { model: opcoes.modelo ?? MODELOS.reranker, query: pergunta, documents: textos };
     const r = await this.executar("rerank", opcoes.timeoutMs ?? TIMEOUT_AUXILIAR_MS, opcoes.signal, (signal) =>
       this.sdk.post<{ results?: { index: number; relevance_score: number }[] }>("/rerank", { body: corpo, signal }),

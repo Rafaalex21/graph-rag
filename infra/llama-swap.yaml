@@ -47,12 +47,16 @@ models:
       --embedding --pooling last -ngl 99 -c 8192 -ub 8192
 
   # Reranker na GPU: POST /v1/rerank
+  # v1.0.1 (F10.5): 4 slots com 4.096 tokens CADA (-c 16384 dividido por -np 4, sem KV unificado). Com o padrão
+  # (-c 4096, -np automático = 4, KV unificado) os 4 Pais processados ao mesmo tempo dividiam 4.096 tokens e uma
+  # chamada de 24 Pais de ~1.600 tokens estourava ("Context size has been exceeded", HTTP 500; B106 e B120 da r1).
+  # -ub/-b 4096: o Pai inteiro (até ~1.700 tokens com o corte de 6.000 caracteres) cabe num lote físico.
   "qwen3-rerank-0.6b":
     name: "Qwen3-Reranker-0.6B Q8_0"
     cmd: |
       "${vk}" --host 127.0.0.1 --port ${PORT}
       -m ${modelos}/qwen3-reranker-0.6b-q8_0.gguf
-      --reranking --pooling rank -ngl 99 -c 4096 -ub 2048
+      --reranking --pooling rank -ngl 99 -c 16384 -np 4 --no-kv-unified -ub 4096 -b 4096 -fa on
 
   # Juiz da avaliação: HIP (provisório, ADR-001). As DLLs hipblas/rocblas vêm do venv ROCm.
   "gemma4-26b-a4b-juiz":

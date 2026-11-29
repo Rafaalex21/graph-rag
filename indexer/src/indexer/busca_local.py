@@ -370,9 +370,10 @@ def buscar(
             )
             nota = dict(zip(ordem, notas, strict=True))
             for i in ordem:
-                por_id[i]["score"] = round(nota[i], 6)
-            ordem = sorted(ordem, key=lambda i: (-nota[i], i))
-            rerank = "ok"
+                if nota[i] is not None:  # sem nota (a parte dele falhou no reranker): fica com a do RRF
+                    por_id[i]["score"] = round(nota[i], 6)
+            ordem = sorted(ordem, key=lambda i: (nota[i] is None, -(nota[i] or 0.0), i))
+            rerank = "ok" if all(nota[i] is not None for i in ordem) else "parcial"
         except Exception:  # o reranker é um refinamento: sem ele a busca segue na ordem do RRF
             rerank = "falhou"
     ids = ordem[: lim["entidades"]]

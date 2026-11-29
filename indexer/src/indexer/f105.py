@@ -208,8 +208,24 @@ def _fmt(x: float | None, casas: int = 2) -> str:
     return "—" if x is None else f"{x:.{casas}f}".replace(".", ",")
 
 
-def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
-    """Monta `eval/resultados/f105-bateria.md` a partir das execuções já julgadas, sem LLM."""
+def _geral(d: dict) -> dict[str, float | None]:
+    return {m: _media([x[m] for x in d["por"].values() if x[m] is not None]) for m, _ in METRICAS_IC}
+
+
+def relatorio(
+    raiz: Path,
+    a3: str = "f105-a3",
+    a6: str = "f105-a6",
+    saida: str = "f105-bateria.md",
+    rotulo: str = "",
+    refeitas: dict[str, str] | None = None,
+    anterior: dict[str, str] | None = None,
+) -> str:
+    """Monta `eval/resultados/<saida>` a partir das execuções já julgadas, sem LLM.
+
+    `refeitas` (degrau -> execução): as perguntas com erro do sistema refeitas uma vez, a pedido do
+    dono; entram numa seção à parte, nunca no número oficial. `anterior` (degrau -> execução): outra
+    rodada nas mesmas perguntas, mostrada lado a lado (r1 x r2)."""
     import hashlib
 
     golden = raiz / "eval" / "golden_f105.csv"
@@ -221,8 +237,9 @@ def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
     degraus = {"A3": _carregar_degrau(raiz, a3, ids), "A6": _carregar_degrau(raiz, a6, ids)}
     rng = random.Random(SEMENTE)
     s = [
-        "# F10.5: bateria final de precisão",
+        f"# F10.5: bateria final de precisão{f' ({rotulo})' if rotulo else ''}",
         "",
+        f"Execuções: A3 `{a3}`, A6 `{a6}`. "
         "Gerado por `uv run python -m indexer.f105 relatorio`, sem LLM. "
         f"Medida: `eval/f105-medida-bateria.md`. Golden: `eval/golden_f105.csv`, {len(casos)} perguntas, "
         f"sha256 `{sha}`.",
@@ -306,7 +323,7 @@ def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
                     f"| {_fmt(r['acerto_numerico'])} |"
                 )
     for rot, d in degraus.items():
-        geral = {m: _media([x[m] for x in d["por"].values() if x[m] is not None]) for m, _ in METRICAS_IC}
+        geral = _geral(d)
         s.append(
             f"| as 150 (F10.5) | {rot} | {len(ids)} | {_fmt(geral['correcao'])} | "
             f"{_fmt(geral['pagina_citada'])} | {_fmt(geral['acerto_numerico'])} |"
@@ -314,6 +331,49 @@ def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
     s += ["", "## Perguntas com erro do sistema ou falha do juiz (contam como zero na correção)", ""]
     for rot, d in degraus.items():
         s.append(f"- {rot} ({d['nome']}): {', '.join(d['infra']) if d['infra'] else 'nenhuma'}")
+    if refeitas:
+        s += [
+            "",
+            "## Com as perguntas refeitas (pedido do dono; não é o número oficial)",
+            "",
+            "Cada pergunta com erro do sistema foi refeita uma vez, no mesmo degrau, com o mesmo código "
+            "e o mesmo juiz; aqui a nota dela entra no lugar do zero. O número oficial é o da seção de "
+            "resultado geral.",
+            "",
+            "| Degrau | Refeitas | Ainda com erro | Correção | Página citada | Acerto numérico |",
+            "|---|---|---|---|---|---|",
+        ]
+        for rot, d in degraus.items():
+            nome = refeitas.get(rot)
+            if not nome:
+                continue
+            ref_ids = [i for i in ids if i in d["infra"]]
+            r = _carregar_degrau(raiz, nome, ref_ids) if ref_ids else {"por": {}, "infra": []}
+            junto = {"por": {**d["por"], **r["por"]}}
+            g = _geral(junto)
+            s.append(
+                f"| {rot} | {', '.join(ref_ids) or 'nenhuma'} | {', '.join(r['infra']) or 'nenhuma'} | "
+                f"{_fmt(g['correcao'])} | {_fmt(g['pagina_citada'])} | {_fmt(g['acerto_numerico'])} |"
+            )
+    if anterior:
+        s += [
+            "",
+            "## Ao lado da rodada anterior (as mesmas 150 perguntas)",
+            "",
+            "| Degrau | Rodada | Correção | Página citada | Acerto numérico | Erros do sistema/juiz |",
+            "|---|---|---|---|---|---|",
+        ]
+        for rot, d in degraus.items():
+            nome = anterior.get(rot)
+            if not nome:
+                continue
+            ant = _carregar_degrau(raiz, nome, ids)
+            for rodada, x in ((nome, ant), (d["nome"], d)):
+                g = _geral(x)
+                s.append(
+                    f"| {rot} | `{rodada}` | {_fmt(g['correcao'])} | {_fmt(g['pagina_citada'])} | "
+                    f"{_fmt(g['acerto_numerico'])} | {len(x['infra'])} |"
+                )
     sorteio = json.loads((raiz / "eval" / "f105-sorteio.json").read_text(encoding="utf-8"))
     pulos = Counter(p["categoria"] for p in sorteio.get("pulos", []))
     s += [
@@ -330,7 +390,7 @@ def relatorio(raiz: Path, a3: str = "f105-a3", a6: str = "f105-a6") -> str:
         "nesta bateria não houve calibração humana nova.",
         "- Mesma máquina e mesmo índice da v1; a latência vale para esta máquina.",
     ]
-    destino = raiz / "eval" / "resultados" / "f105-bateria.md"
+    destino = raiz / "eval" / "resultados" / saida
     destino.write_text("\n".join(s) + "\n", encoding="utf-8")
     return str(destino)
 
@@ -342,10 +402,18 @@ def main() -> None:
     ap.add_argument("--motivo", default="")
     ap.add_argument("--a3", default="f105-a3", help="relatorio: nome da execução do degrau A3")
     ap.add_argument("--a6", default="f105-a6", help="relatorio: nome da execução do degrau A6")
+    ap.add_argument("--saida", default="f105-bateria.md", help="relatorio: arquivo em eval/resultados/")
+    ap.add_argument("--rotulo", default="", help="relatorio: rótulo da rodada no título (ex.: r2, v1.0.1)")
+    ap.add_argument("--refeitas-a3", default="", help="relatorio: execução com as perguntas do A3 refeitas")
+    ap.add_argument("--refeitas-a6", default="", help="relatorio: execução com as perguntas do A6 refeitas")
+    ap.add_argument("--anterior-a3", default="", help="relatorio: A3 da rodada anterior, lado a lado")
+    ap.add_argument("--anterior-a6", default="", help="relatorio: A6 da rodada anterior, lado a lado")
     ap.add_argument("--raiz", type=Path, default=Path(".."))
     a = ap.parse_args()
     if a.comando == "relatorio":
-        print(relatorio(a.raiz, a.a3, a.a6))
+        refeitas = {k: v for k, v in (("A3", a.refeitas_a3), ("A6", a.refeitas_a6)) if v}
+        anterior = {k: v for k, v in (("A3", a.anterior_a3), ("A6", a.anterior_a6)) if v}
+        print(relatorio(a.raiz, a.a3, a.a6, a.saida, a.rotulo, refeitas or None, anterior or None))
         return
     if a.comando == "sortear":
         r = sortear(a.raiz)

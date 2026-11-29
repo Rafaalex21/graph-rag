@@ -15,13 +15,25 @@ import type { GrafoLeitura } from "./grafo.ts";
 import { arredondar, normalizar } from "./texto.ts";
 
 /** O que as buscas pedem ao cliente LLM (a `ClienteLlm` da F7.1 satisfaz; os testes põem um dublê). */
+
+/** Índices da maior para a menor nota; os sem nota (`null`) vão depois de todos, e o empate mantém a ordem de entrada. */
+export function ordemPelasNotas(notas: readonly (number | null)[]): number[] {
+  return notas
+    .map((_, i) => i)
+    .sort((a, b) => {
+      const na = notas[a] ?? null, nb = notas[b] ?? null;
+      if ((na === null) !== (nb === null)) return na === null ? 1 : -1;
+      return (nb ?? 0) - (na ?? 0) || a - b;
+    });
+}
+
 export interface LlmDeBusca {
   /** O vetor da pergunta, já com o prefixo `Instruct:`. */
   embeddingDeConsulta(pergunta: string): Promise<number[]>;
   /** Vetores de textos como estão, sem prefixo (HyDE, busca de entidades). */
   embeddings(textos: string[]): Promise<number[][]>;
   /** Uma nota por texto, na ordem de entrada. */
-  rerank(pergunta: string, textos: string[]): Promise<number[]>;
+  rerank(pergunta: string, textos: string[]): Promise<(number | null)[]>; // null: texto sem nota (a parte dele falhou)
   /** JSON forçado por esquema; opcional, só as reescritas o usam. */
   chatJson?: (mensagens: Mensagem[], opcoes: OpcoesJson<unknown>) => Promise<{ valor: unknown }>;
 }
@@ -247,7 +259,7 @@ export interface OpcoesTrechos {
 export interface ResultadoTrechos extends Envelope {
   pais: { id: string; nota_rerank: number | null; posicao_antes: number }[];
   /** `ok`, `falhou` (a ordem é a da recuperação) ou `desligado` (nada a ordenar). */
-  rerank: "ok" | "falhou" | "desligado";
+  rerank: "ok" | "parcial" | "falhou" | "desligado";
   reescrita: Reescrita | null;
   etapas_ms: Record<string, number>;
 }
@@ -326,14 +338,15 @@ export async function buscarTrechos(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
 
     const enviados = pais.map((p) => textoDoPai(p));
     let ordem = pais.map((_, i) => i);
-    let notas: number[] | null = null;
+    let notas: (number | null)[] | null = null;
     const tr = performance.now();
     try {
       notas = await llm.rerank(pergunta, enviados.map(([t]) => t));
       if (notas.length !== pais.length) throw new Error(`${pais.length} textos, ${notas.length} notas`);
-      const n_ = notas;
-      ordem = [...ordem].sort((a, b) => (n_[b] as number) - (n_[a] as number) || a - b); // empate: mantém a ordem da recuperação
-      saida.rerank = "ok";
+      ordem = ordemPelasNotas(notas); // empate e sem nota: mantém a ordem da recuperação
+      const semNota = notas.filter((n) => n === null).length;
+      saida.rerank = semNota === 0 ? "ok" : "parcial";
+      if (semNota > 0) saida.aviso = `O reranker falhou em parte; ${semNota} trecho(s) sem nota seguem na ordem da busca.`;
     } catch (e) {
       notas = null;
       saida.rerank = "falhou";
@@ -344,12 +357,12 @@ export async function buscarTrechos(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
     const escolhidos = ordem.slice(0, top);
     saida.pais = escolhidos.map((i) => ({
       id: (pais[i] as PaiRecuperado).id,
-      nota_rerank: notas ? arredondar(notas[i] as number, 6) : null,
+      nota_rerank: notas && notas[i] != null ? arredondar(notas[i] as number, 6) : null,
       posicao_antes: i + 1,
     }));
     saida.evidencias = escolhidos.map((i) => {
       const p = pais[i] as PaiRecuperado;
-      const nota = notas ? arredondar(notas[i] as number, 6) : p.score;
+      const nota = notas && notas[i] != null ? arredondar(notas[i] as number, 6) : p.score;
       return evidencia(p.id, "pai", rangeDePaginas(p.pageStart, p.pageEnd), p.caminho, p.text, nota);
     });
     saida.omitido = {

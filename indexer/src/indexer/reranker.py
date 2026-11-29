@@ -2,7 +2,8 @@
 
 O retriever (`indexer.recuperador`) devolve até 24 Pais; o reranker (`/v1/rerank` do llama-swap, modelo
 `qwen3-rerank-0.6b`, na GPU) lê cada par (pergunta, Pai) e dá uma nota; os 6 melhores seguem para o LLM.
-O reranker roda com `-c 4096` (ADR-011) e o custo é proporcional aos tokens enviados (medido: 24 Pais de
+O reranker roda com 4 slots de 4.096 tokens cada (`-c 16384 -np 4 --no-kv-unified`, ADR-085), e o custo
+é proporcional aos tokens enviados (medido: 24 Pais de
 ~1.600 tokens, ~7.400 caracteres, passam de 2 s). Por isso o texto do Pai é cortado em `LIMITE_DE_CARACTERES`
 antes do envio, o que limita o pior caso; o corte vale só para a nota, o LLM recebe o Pai inteiro, e a
 contagem de cortes vai no resultado.
@@ -18,6 +19,7 @@ import argparse
 import json
 import statistics
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -37,13 +39,18 @@ LIMITE_DE_CARACTERES = (
     6000  # ~1.500 tokens do reranker; só Pais acima de ~1.300 tokens do Qwen3.6 são cortados
 )
 
-Reranqueador = Callable[[str, list[str]], list[float]]
+Reranqueador = Callable[[str, list[str]], list[float | None]]  # None: texto sem nota (a parte dele falhou)
 
 
 def reranqueador_llama(base: str, modelo: str = MODELO_RERANK, timeout: int = 120) -> Reranqueador:
-    """Função (pergunta, textos) -> nota por texto, na ordem de entrada, pelo `/v1/rerank` do llama-swap."""
+    """Função (pergunta, textos) -> nota por texto, na ordem de entrada, pelo `/v1/rerank` do llama-swap.
 
-    def notas(pergunta: str, textos: list[str]) -> list[float]:
+    v1.0.1 (F10.5): se o servidor responder com erro HTTP (ex.: 500 "context size exceeded" com Pais
+    longos), a chamada com dois ou mais textos é refeita em duas metades; os textos de uma metade que
+    ainda falhar voltam com nota `None`, e quem chama os deixa na ordem da recuperação. Erro que não é
+    HTTP (rede, servidor fora do ar) continua subindo."""
+
+    def chamar(pergunta: str, textos: list[str]) -> list[float]:
         req = urllib.request.Request(
             f"{base}/v1/rerank",
             data=json.dumps({"model": modelo, "query": pergunta, "documents": textos}).encode("utf-8"),
@@ -60,7 +67,28 @@ def reranqueador_llama(base: str, modelo: str = MODELO_RERANK, timeout: int = 12
             raise ValueError(f"{len(textos)} textos, {len(vistos)} notas")
         return saida
 
+    def notas(pergunta: str, textos: list[str]) -> list[float | None]:
+        try:
+            return list(chamar(pergunta, textos))
+        except urllib.error.HTTPError:
+            if len(textos) < 2:  # um texto só não tem como dividir
+                raise
+        meio = (len(textos) + 1) // 2
+        saida: list[float | None] = []
+        for parte in (textos[:meio], textos[meio:]):
+            try:
+                saida.extend(chamar(pergunta, parte))
+            except urllib.error.HTTPError:
+                saida.extend([None] * len(parte))
+        return saida
+
     return notas
+
+
+def ordem_pelas_notas(pontos: list[float | None]) -> list[int]:
+    """Índices do maior para o menor; os sem nota vão depois de todos, na ordem da recuperação.
+    Empate também mantém a ordem da recuperação."""
+    return sorted(range(len(pontos)), key=lambda i: (pontos[i] is None, -(pontos[i] or 0.0), i))
 
 
 def texto_do_pai(pai: dict, limite: int = LIMITE_DE_CARACTERES) -> tuple[str, bool]:
@@ -72,17 +100,20 @@ def texto_do_pai(pai: dict, limite: int = LIMITE_DE_CARACTERES) -> tuple[str, bo
 def reranquear_pais(pergunta: str, pais: list[dict], notas: Reranqueador, top: int = TOP_PADRAO) -> dict:
     """Reordena `pais` pela nota do reranker e devolve os `top` melhores, com posição de entrada e tempo."""
     if not pais:
-        return {"pais": [], "cortados": 0, "ms": 0.0}
+        return {"pais": [], "cortados": 0, "sem_nota": 0, "ms": 0.0}
     enviados = [texto_do_pai(p) for p in pais]
     t0 = time.perf_counter()
     pontos = notas(pergunta, [t for t, _ in enviados])
     ms = (time.perf_counter() - t0) * 1000
-    ordem = sorted(range(len(pais)), key=lambda i: (-pontos[i], i))  # empate: mantém a ordem da recuperação
+    ordem = ordem_pelas_notas(pontos)  # empate: mantém a ordem da recuperação
+    pais_ = [
+        {**pais[i], "nota_rerank": None if pontos[i] is None else round(pontos[i], 6), "posicao_antes": i + 1}
+        for i in ordem[:top]
+    ]
     return {
-        "pais": [
-            {**pais[i], "nota_rerank": round(pontos[i], 6), "posicao_antes": i + 1} for i in ordem[:top]
-        ],
+        "pais": pais_,
         "cortados": sum(1 for _, c in enviados if c),
+        "sem_nota": sum(1 for x in pontos if x is None),
         "ms": round(ms, 1),
     }
 
@@ -110,6 +141,7 @@ def recuperar_e_reranquear(
         "pais": rr["pais"],
         "candidatos": len(r["pais"]),
         "cortados": rr["cortados"],
+        "sem_nota": rr.get("sem_nota", 0),
         "latencia_ms": {
             **r["latencia_ms"],
             "rerank": rr["ms"],
@@ -232,8 +264,9 @@ def main() -> None:
                 return
             for p in r["pais"]:
                 pag = p["pageStart"] if p["pageStart"] == p["pageEnd"] else f"{p['pageStart']}-{p['pageEnd']}"
+                nota = "   -  " if p["nota_rerank"] is None else format(p["nota_rerank"], ".4f")
                 print(
-                    f"{p['nota_rerank']:.4f}  (era #{p['posicao_antes']:>2})  p. {pag}  {p['tokens']:>4} tok "
+                    f"{nota}  (era #{p['posicao_antes']:>2})  p. {pag}  {p['tokens']:>4} tok "
                     f"{p['caminho'][:80]}"
                 )
             print(f"{r['candidatos']} candidatos -> {len(r['pais'])}; {r['latencia_ms']}")

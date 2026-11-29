@@ -255,7 +255,7 @@ export function montarEvidencias(
 
 export interface ResultadoEntidade extends Envelope {
   entidades: { id: string; nome: string; score: number }[];
-  rerank: "ok" | "falhou" | "desligado";
+  rerank: "ok" | "parcial" | "falhou" | "desligado";
   etapas_ms: Record<string, number>;
 }
 
@@ -325,10 +325,18 @@ export async function buscarEntidade(grafo: GrafoLeitura, llm: LlmDeBusca, nome:
       try {
         const notas = await llm.rerank(nome, ordem.map((i) => `${(porId.get(i) as EntidadeAchada).nome}: ${(porId.get(i) as EntidadeAchada).resumo ?? ""}`.trim()));
         if (notas.length !== ordem.length) throw new Error(`${ordem.length} textos, ${notas.length} notas`);
-        const nota = new Map(ordem.map((i, k) => [i, notas[k] as number]));
-        for (const i of ordem) (porId.get(i) as EntidadeAchada).score = arredondar(nota.get(i) as number, 6);
-        ordem = [...ordem].sort((a, b) => (nota.get(b) as number) - (nota.get(a) as number) || cmp(a, b));
-        saida.rerank = "ok";
+        const nota = new Map(ordem.map((i, k) => [i, notas[k] ?? null]));
+        for (const i of ordem) {
+          const n = nota.get(i);
+          if (n != null) (porId.get(i) as EntidadeAchada).score = arredondar(n, 6); // sem nota: fica a do RRF
+        }
+        const chave = (i: (typeof ordem)[number]) => nota.get(i) ?? null;
+        ordem = [...ordem].sort((a, b) => {
+          const na = chave(a), nb = chave(b);
+          if ((na === null) !== (nb === null)) return na === null ? 1 : -1;
+          return (nb ?? 0) - (na ?? 0) || cmp(a, b);
+        });
+        saida.rerank = [...nota.values()].every((n) => n !== null) ? "ok" : "parcial";
       } catch {
         saida.rerank = "falhou"; // o reranker é um refinamento: sem ele a busca segue na ordem do RRF
         saida.aviso = "O reranker falhou; as entidades seguem na ordem da busca.";

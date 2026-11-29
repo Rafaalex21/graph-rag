@@ -233,7 +233,8 @@ def main() -> None:
         print(r["resposta"])
         print("\nFontes (trechos entregues ao modelo, por relevância):")
         for f in r["fontes"]:
-            print(f"  {f['paginas']:<12} {f['nota_rerank']:.3f}  {f['caminho'][:90]}")
+            nota = "  -  " if f["nota_rerank"] is None else f"{f['nota_rerank']:.3f}"
+            print(f"  {f['paginas']:<12} {nota}  {f['caminho'][:90]}")
         if r["citacoes_invalidas"]:
             print(f"\nATENÇÃO: {r['citacoes_invalidas']} citação(ões) fora dos trechos entregues.")
         print(f"\n{r['latencia_ms']}")

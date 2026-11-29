@@ -114,7 +114,7 @@ O botão de ajuste é o `--n-cpu-moe N` do llama.cpp: quantas camadas de experts
 |---|---|---|---|
 | `indexar` | Qwen3.6-35B-A3B UD-Q4_K_XL (22,4 GB), `--n-cpu-moe 28 -lm none` · ctx 2×16K | 12,4 GB *(medido)* | ~14,5 GB *(medido)* |
 | `vetorizar` | Qwen3-Embedding-0.6B Q8_0 em lote (LLM descarregado) | ~2 GB | — |
-| `consultar` *(padrão)* | Qwen3.6-35B-A3B (igual ao `indexar`) + Reranker-0.6B (`-c 4096`) na GPU + Embedding-0.6B na CPU | 13,6 GB *(medido na F0.6, em regime)* | ~25 GB do sistema *(medido; 25,3 GB com ~15K de contexto na F0.5)* |
+| `consultar` *(padrão)* | Qwen3.6-35B-A3B (igual ao `indexar`) + Reranker-0.6B (`-c 16384 -np 4`, 4.096 tokens por slot, v1.0.1) na GPU + Embedding-0.6B na CPU | 13,6 GB *(medido na F0.6, em regime)* | ~25 GB do sistema *(medido; 25,3 GB com ~15K de contexto na F0.5)* |
 | `consultar-rapido` | gpt-oss-20b MXFP4 com `--n-cpu-moe 4 -lm none` (~75 tok/s) + Reranker-0.6B na GPU + Embedding-0.6B na CPU | 14,8 GB *(medido; inteiro na GPU o gpt-oss sozinho chega a 15,1 GB)* | ~14 GB do sistema *(medido)* |
 | `avaliar` | Juiz Gemma 4 26B-A4B QAT Q4_0 (14,4 GB), build HIP | 15,9 a 16,0 GB *(medido; no teto da placa, reconfirmar com o desktop leve)* | — |
 
@@ -602,7 +602,7 @@ models:
     cmd: |
       "${vk}" --host 127.0.0.1 --port ${PORT}
       -m ${modelos}/qwen3-reranker-0.6b-q8_0.gguf
-      --reranking --pooling rank -ngl 99 -c 4096 -ub 2048
+      --reranking --pooling rank -ngl 99 -c 16384 -np 4 --no-kv-unified -ub 4096 -b 4096 -fa on
 
   # Juiz da avaliação: HIP (provisório, ADR-001). As DLLs hipblas/rocblas vêm do venv ROCm.
   "gemma4-26b-a4b-juiz":
@@ -635,7 +635,7 @@ routing:
           avaliar:           "j"
 ```
 
-Notas: o motor `matrix` (ADR-011) permite que o embedding e o reranker participem de dois perfis, o que o motor de grupos não faz; um modelo fora de qualquer conjunto (`el`, `j`) roda sozinho e expulsa os demais. `-np 2` divide o contexto entre dois slots (2 × 16K); `-ctk/-ctv q8_0` reduz o KV cache à metade; **`-lm none` é obrigatório no Qwen3.6**: sem ele o mmap leva o pico de RAM a ~32,5 GB e o prompt a ~350 tok/s (ADR-010); `--n-cpu-moe 24` é uma opção com o desktop leve; `--moe-cache-mib` fica desligado. No `consultar-rapido`, o gpt-oss usa `--n-cpu-moe 4` porque inteiro ele consome 15,1 GB sozinho; o reranker usa `-c 4096`, suficiente para um trecho de até 2.048 tokens. O YAML sobe por `infra/swap.ps1` (que define `GRAG_ROOT`) e é conferido por `infra/testar-swap.ps1`. No perfil `indexar` o embedding roda com `-ngl 99` (modelo `el`) num passo separado, depois que o LLM é descarregado.
+Notas: o motor `matrix` (ADR-011) permite que o embedding e o reranker participem de dois perfis, o que o motor de grupos não faz; um modelo fora de qualquer conjunto (`el`, `j`) roda sozinho e expulsa os demais. `-np 2` divide o contexto entre dois slots (2 × 16K); `-ctk/-ctv q8_0` reduz o KV cache à metade; **`-lm none` é obrigatório no Qwen3.6**: sem ele o mmap leva o pico de RAM a ~32,5 GB e o prompt a ~350 tok/s (ADR-010); `--n-cpu-moe 24` é uma opção com o desktop leve; `--moe-cache-mib` fica desligado. No `consultar-rapido`, o gpt-oss usa `--n-cpu-moe 4` porque inteiro ele consome 15,1 GB sozinho; o reranker usa `-c 16384 -np 4 --no-kv-unified` (v1.0.1, ADR-085): 4 slots com 4.096 tokens cada, porque com o KV unificado padrão os 4 Pais processados ao mesmo tempo dividiam 4.096 tokens e estouravam o contexto; `-ub/-b 4096` deixa um Pai inteiro num lote. O YAML sobe por `infra/swap.ps1` (que define `GRAG_ROOT`) e é conferido por `infra/testar-swap.ps1`. No perfil `indexar` o embedding roda com `-ngl 99` (modelo `el`) num passo separado, depois que o LLM é descarregado.
 
 ---
 
