@@ -312,8 +312,9 @@ def relatorio(
         "|---|---|---|---|---|---|",
     ]
     for conjunto, nomes in (
-        ("as 60 (golden)", ("v1-a3", "v1-a6")),
-        ("as 24 (golden_novas)", ("v1n-a3", "v1n-a6")),
+        # o A6 da v1 é a r3 da F9.4, como no `indexer.f95` (errata: `v1-a6` é o da F9.1)
+        ("as 60 (golden)", ("v1-a3", "f94r3-a6")),
+        ("as 24 (golden_novas)", ("v1n-a3", "f94r3n-a6")),
     ):
         for rot, nome in zip(("A3", "A6"), nomes, strict=True):
             r = _linha_v1(raiz, nome)
@@ -331,6 +332,22 @@ def relatorio(
     s += ["", "## Perguntas com erro do sistema ou falha do juiz (contam como zero na correção)", ""]
     for rot, d in degraus.items():
         s.append(f"- {rot} ({d['nome']}): {', '.join(d['infra']) if d['infra'] else 'nenhuma'}")
+    # O agente (TS) engole a falha do rerank e segue na ordem da busca; só o log do llama-swap a mostra.
+    logs = {rot: raiz / "data" / "avaliacao" / f"{d['nome']}-swap.log" for rot, d in degraus.items()}
+    if any(c.exists() for c in logs.values()):
+        s += [
+            "",
+            "Linhas `status=500` do `/v1/rerank` no log do llama-swap guardado depois da geração "
+            "(não viram erro da pergunta: o A6 segue na ordem da busca, e o cliente TS refaz cada 5xx "
+            "uma vez, então duas linhas podem ser um rerank perdido só):",
+            "",
+        ]
+        for rot, c in logs.items():
+            if c.exists():
+                n = c.read_text(encoding="utf-8-sig", errors="replace").count("status=500, path=/v1/rerank")
+                s.append(f"- {rot}: {n} (`{c.relative_to(raiz).as_posix()}`)")
+            else:
+                s.append(f"- {rot}: sem log guardado")
     if refeitas:
         s += [
             "",

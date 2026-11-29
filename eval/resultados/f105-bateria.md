@@ -1,6 +1,6 @@
 # F10.5: bateria final de precisão
 
-Gerado por `uv run python -m indexer.f105 relatorio`, sem LLM. Medida: `eval/f105-medida-bateria.md`. Golden: `eval/golden_f105.csv`, 150 perguntas, sha256 `6efb5316d37a80f95126b0ceb94ca0f2d99fffcb8cdf2a55ce3e72245ed5019c`.
+Execuções: A3 `f105-a3`, A6 `f105-a6`. Gerado por `uv run python -m indexer.f105 relatorio`, sem LLM. Medida: `eval/f105-medida-bateria.md`. Golden: `eval/golden_f105.csv`, 150 perguntas, sha256 `6efb5316d37a80f95126b0ceb94ca0f2d99fffcb8cdf2a55ce3e72245ed5019c`.
 
 ## Resultado geral (IC de 95% por bootstrap, 10.000 reamostragens, semente 105)
 
@@ -44,9 +44,9 @@ Gerado por `uv run python -m indexer.f105 relatorio`, sem LLM. Medida: `eval/f10
 | Conjunto | Degrau | n | Correção | Página citada | Acerto numérico |
 |---|---|---|---|---|---|
 | as 60 (golden) | A3 | 60 | 0,54 | 0,47 | 0,24 |
-| as 60 (golden) | A6 | 60 | 0,59 | 0,60 | 0,48 |
+| as 60 (golden) | A6 | 60 | 0,87 | 0,89 | 0,86 |
 | as 24 (golden_novas) | A3 | 24 | 0,48 | 0,48 | 0,30 |
-| as 24 (golden_novas) | A6 | 24 | 0,46 | 0,62 | 0,40 |
+| as 24 (golden_novas) | A6 | 24 | 0,77 | 0,76 | 0,80 |
 | as 150 (F10.5) | A3 | 150 | 0,49 | 0,58 | 0,47 |
 | as 150 (F10.5) | A6 | 150 | 0,63 | 0,87 | 0,78 |
 
@@ -54,6 +54,11 @@ Gerado por `uv run python -m indexer.f105 relatorio`, sem LLM. Medida: `eval/f10
 
 - A3 (f105-a3): B106, B120
 - A6 (f105-a6): nenhuma
+
+Linhas `status=500` do `/v1/rerank` no log do llama-swap guardado depois da geração (não viram erro da pergunta: o A6 segue na ordem da busca, e o cliente TS refaz cada 5xx uma vez, então duas linhas podem ser um rerank perdido só):
+
+- A3: sem log guardado
+- A6: 18 (`data/avaliacao/f105-a6-swap.log`)
 
 ## Ressalvas
 
