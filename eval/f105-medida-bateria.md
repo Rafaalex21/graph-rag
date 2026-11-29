@@ -102,3 +102,10 @@ Lendo o log do llama-swap (`/logs`, desde o reinício de 29/11 às 06:43, que co
 - O número oficial da r1 não muda: a regra fixada conta erro do sistema, e nenhuma pergunta do A6 falhou.
 - Não dá para dizer quais perguntas tiveram o rerank perdido: o `respostas.jsonl` do A6 guarda a lista de ferramentas, não a saída delas. **Correção da contagem (29/11, antes da r2):** o cliente TS (`ClienteLlm`) refaz uma vez toda chamada que volta 5xx, então um rerank perdido deixa **duas** linhas de 500 no log, e um 500 seguido de sucesso deixa uma. As 18 linhas são, portanto, **no máximo 9 chamadas de rerank perdidas** (2f + r = 18), em no máximo 9 das 150 perguntas. Conferido ao vivo: a chamada da B106 pelo cliente TS na config antiga deixou 2 linhas de 500 e depois voltou com as 24 notas pelas metades (conserto v1.0.1).
 - Vai como ressalva no relatório e no README. É mais um motivo do conserto v1.0.1, e o aceite dele (seção acima) passa a valer também para o A6: na r2, contar as falhas do rerank pelo log do llama-swap nas duas gerações.
+
+## Errata do relatório (29/11/2026, antes de gerá-lo de novo)
+
+A tabela "Ao lado da v1" do relatório da r1 lia as execuções `v1-a6` e `v1n-a6` para o A6 das 60 e das 24. Elas são da **F9.1, de antes do conserto da F9.4** (correção 0,59 e 0,46). O A6 congelado na v1 é a r3 da F9.4, `f94r3-a6` e `f94r3n-a6` (0,87 e 0,77), que o `indexer.f95` e o README usam. O A3 (`v1-a3`, `v1n-a3`) estava certo.
+
+- Conserto: só os dois nomes em `indexer/f105.py`. Nenhuma pergunta, nota, métrica ou número das 150 muda.
+- O relatório da r1 é gerado de novo com o conserto (sem LLM). Comparar o 0,63 das 150 com o 0,87 das 60 é o que a tabela deve mostrar: a queda é o que se espera de um conjunto em que o sistema não foi ajustado.
