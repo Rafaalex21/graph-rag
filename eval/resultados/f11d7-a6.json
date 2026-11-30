@@ -1,0 +1,456 @@
+{
+ "perguntas": 21,
+ "falhas_do_juiz": 0,
+ "sem_afirmacoes_na_fidelidade": 0,
+ "geral": {
+  "recall_contexto": {
+   "n": 0,
+   "media": null
+  },
+  "fidelidade": {
+   "n": 0,
+   "media": null
+  },
+  "correcao": {
+   "n": 21,
+   "media": 0.9762
+  }
+ },
+ "so_no_recorte": {
+  "recall_contexto": {
+   "n": 0,
+   "media": null
+  },
+  "fidelidade": {
+   "n": 0,
+   "media": null
+  },
+  "correcao": {
+   "n": 17,
+   "media": 1.0
+  }
+ },
+ "por_categoria": {
+  "agregacao_filtro": {
+   "recall_contexto": {
+    "n": 0,
+    "media": null
+   },
+   "fidelidade": {
+    "n": 0,
+    "media": null
+   },
+   "correcao": {
+    "n": 2,
+    "media": 1.0
+   }
+  },
+  "fora_do_escopo": {
+   "recall_contexto": {
+    "n": 0,
+    "media": null
+   },
+   "fidelidade": {
+    "n": 0,
+    "media": null
+   },
+   "correcao": {
+    "n": 17,
+    "media": 1.0
+   }
+  },
+  "numerica": {
+   "recall_contexto": {
+    "n": 0,
+    "media": null
+   },
+   "fidelidade": {
+    "n": 0,
+    "media": null
+   },
+   "correcao": {
+    "n": 2,
+    "media": 0.75
+   }
+  }
+ },
+ "nome": "f11d7-a6",
+ "degrau": "a6",
+ "erros_do_sistema": 0,
+ "mecanicas": {
+  "geral": {
+   "page_recall": {
+    "@1": {
+     "n": 4,
+     "media": 1.0
+    },
+    "@3": {
+     "n": 4,
+     "media": 1.0
+    },
+    "@6": {
+     "n": 4,
+     "media": 1.0
+    }
+   },
+   "acerto_pagina": {
+    "@1": {
+     "n": 4,
+     "media": 1.0
+    },
+    "@3": {
+     "n": 4,
+     "media": 1.0
+    },
+    "@6": {
+     "n": 4,
+     "media": 1.0
+    }
+   },
+   "pagina_citada": {
+    "n": 4,
+    "media": 1.0
+   },
+   "acerto_numerico": {
+    "n": 2,
+    "media": 1.0
+   },
+   "latencia_s": {
+    "n": 21,
+    "p50": 4.4,
+    "p95": 47.3,
+    "maximo": 51.8
+   }
+  },
+  "so_no_recorte": {
+   "page_recall": {
+    "@1": {
+     "n": 0,
+     "media": null
+    },
+    "@3": {
+     "n": 0,
+     "media": null
+    },
+    "@6": {
+     "n": 0,
+     "media": null
+    }
+   },
+   "acerto_pagina": {
+    "@1": {
+     "n": 0,
+     "media": null
+    },
+    "@3": {
+     "n": 0,
+     "media": null
+    },
+    "@6": {
+     "n": 0,
+     "media": null
+    }
+   },
+   "pagina_citada": {
+    "n": 0,
+    "media": null
+   },
+   "acerto_numerico": {
+    "n": 0,
+    "media": null
+   },
+   "latencia_s": {
+    "n": 17,
+    "p50": 4.0,
+    "p95": 6.18,
+    "maximo": 9.3
+   }
+  },
+  "por_categoria": {
+   "agregacao_filtro": {
+    "page_recall": {
+     "@1": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@3": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@6": {
+      "n": 2,
+      "media": 1.0
+     }
+    },
+    "acerto_pagina": {
+     "@1": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@3": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@6": {
+      "n": 2,
+      "media": 1.0
+     }
+    },
+    "pagina_citada": {
+     "n": 2,
+     "media": 1.0
+    },
+    "acerto_numerico": {
+     "n": 0,
+     "media": null
+    },
+    "latencia_s": {
+     "n": 2,
+     "p50": 49.55,
+     "p95": 51.57,
+     "maximo": 51.8
+    }
+   },
+   "fora_do_escopo": {
+    "page_recall": {
+     "@1": {
+      "n": 0,
+      "media": null
+     },
+     "@3": {
+      "n": 0,
+      "media": null
+     },
+     "@6": {
+      "n": 0,
+      "media": null
+     }
+    },
+    "acerto_pagina": {
+     "@1": {
+      "n": 0,
+      "media": null
+     },
+     "@3": {
+      "n": 0,
+      "media": null
+     },
+     "@6": {
+      "n": 0,
+      "media": null
+     }
+    },
+    "pagina_citada": {
+     "n": 0,
+     "media": null
+    },
+    "acerto_numerico": {
+     "n": 0,
+     "media": null
+    },
+    "latencia_s": {
+     "n": 17,
+     "p50": 4.0,
+     "p95": 6.18,
+     "maximo": 9.3
+    }
+   },
+   "numerica": {
+    "page_recall": {
+     "@1": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@3": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@6": {
+      "n": 2,
+      "media": 1.0
+     }
+    },
+    "acerto_pagina": {
+     "@1": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@3": {
+      "n": 2,
+      "media": 1.0
+     },
+     "@6": {
+      "n": 2,
+      "media": 1.0
+     }
+    },
+    "pagina_citada": {
+     "n": 2,
+     "media": 1.0
+    },
+    "acerto_numerico": {
+     "n": 2,
+     "media": 1.0
+    },
+    "latencia_s": {
+     "n": 2,
+     "p50": 19.55,
+     "p95": 24.36,
+     "maximo": 24.9
+    }
+   }
+  }
+ },
+ "numerico_regra_x_juiz": {
+  "regra=certo|juiz=1.0": 1,
+  "regra=certo|juiz=0.5": 1
+ },
+ "por_pergunta": {
+  "F01": {
+   "correcao": 1.0,
+   "segundos": 2.5
+  },
+  "F02": {
+   "correcao": 1.0,
+   "segundos": 3.3
+  },
+  "F03": {
+   "correcao": 1.0,
+   "segundos": 4.4
+  },
+  "F04": {
+   "correcao": 1.0,
+   "segundos": 4.7
+  },
+  "F05": {
+   "correcao": 1.0,
+   "segundos": 3.7
+  },
+  "B029": {
+   "correcao": 1.0,
+   "segundos": 24.9,
+   "page_recall": {
+    "@1": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@3": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@6": {
+     "recall": 1.0,
+     "acerto": 1.0
+    }
+   },
+   "pagina_citada": true,
+   "acerto_numerico": true
+  },
+  "B055": {
+   "correcao": 0.5,
+   "segundos": 14.2,
+   "page_recall": {
+    "@1": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@3": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@6": {
+     "recall": 1.0,
+     "acerto": 1.0
+    }
+   },
+   "pagina_citada": true,
+   "acerto_numerico": true
+  },
+  "B077": {
+   "correcao": 1.0,
+   "segundos": 47.3,
+   "page_recall": {
+    "@1": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@3": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@6": {
+     "recall": 1.0,
+     "acerto": 1.0
+    }
+   },
+   "pagina_citada": true
+  },
+  "B084": {
+   "correcao": 1.0,
+   "segundos": 51.8,
+   "page_recall": {
+    "@1": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@3": {
+     "recall": 1.0,
+     "acerto": 1.0
+    },
+    "@6": {
+     "recall": 1.0,
+     "acerto": 1.0
+    }
+   },
+   "pagina_citada": true
+  },
+  "B139": {
+   "correcao": 1.0,
+   "segundos": 3.8
+  },
+  "B140": {
+   "correcao": 1.0,
+   "segundos": 4.4
+  },
+  "B141": {
+   "correcao": 1.0,
+   "segundos": 4
+  },
+  "B142": {
+   "correcao": 1.0,
+   "segundos": 3.2
+  },
+  "B143": {
+   "correcao": 1.0,
+   "segundos": 4.6
+  },
+  "B144": {
+   "correcao": 1.0,
+   "segundos": 4.2
+  },
+  "B145": {
+   "correcao": 1.0,
+   "segundos": 3.4
+  },
+  "B146": {
+   "correcao": 1.0,
+   "segundos": 4.6
+  },
+  "B147": {
+   "correcao": 1.0,
+   "segundos": 2.7
+  },
+  "B148": {
+   "correcao": 1.0,
+   "segundos": 2.4
+  },
+  "B149": {
+   "correcao": 1.0,
+   "segundos": 9.3
+  },
+  "B150": {
+   "correcao": 1.0,
+   "segundos": 5.4
+  }
+ }
+}
