@@ -47,7 +47,7 @@ export const LIMITE_DE_CARACTERES = 6000; // ~1.500 tokens do reranker (ADR-011)
 export const PERGUNTAS_DE_TABELA = 20; // perguntas hipotéticas lidas de `question_vec`
 export const TABELAS_PADRAO = 3;
 export const TABELAS_POR_NOME = 3; // F11.4: as primeiras de cada frase exata em `table_ft`
-export const MAX_TABELAS_POR_NOME = 4; // F11.4: no máximo, a mais das do vetor
+export const MAX_TABELAS_POR_NOME = 8; // F11.4: no máximo, a mais das do vetor (rodada 2: 4 → 8, com as irmãs da página)
 export const LIMITE_MARKDOWN = 10_000;
 export const LIMITE_RESPOSTA_JA_DADA = 8000;
 
@@ -77,6 +77,13 @@ export const CONSULTAS_BUSCA = {
     "RETURN t.id AS tabela, score, t.markdown AS markdown, t.description AS descricao, " +
     "t.pageStart AS pageStart, t.pageEnd AS pageEnd, t.scale AS escala, t.currency AS moeda, s.path AS caminho " +
     "ORDER BY score DESC",
+  // F11.4 (rodada 2): o currículo é partido em tabelas irmãs na mesma página (nome e CPF; funções; comitê e mandato)
+  tabelas_da_pagina:
+    "MATCH (t:Table) WHERE t.pageStart <= $fim AND coalesce(t.pageEnd, t.pageStart) >= $ini " +
+    "OPTIONAL MATCH (s:Section)-[:HAS_TABLE]->(t) " +
+    "RETURN t.id AS tabela, 0.0 AS score, t.markdown AS markdown, t.description AS descricao, " +
+    "t.pageStart AS pageStart, t.pageEnd AS pageEnd, t.scale AS escala, t.currency AS moeda, s.path AS caminho " +
+    "ORDER BY toInteger(last(split(t.ref, '/')))",
 } as const;
 type NomeConsulta = keyof typeof CONSULTAS_BUSCA;
 type Linha = Record<string, unknown>;
@@ -475,13 +482,23 @@ export async function buscarTabelas(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
     }
     const vistas = new Set(escolhidas.map((l) => String(l["tabela"])));
     let extras = 0;
+    const acrescenta = (l: Linha): void => {
+      if (vistas.has(String(l["tabela"])) || extras >= MAX_TABELAS_POR_NOME) return;
+      vistas.add(String(l["tabela"]));
+      escolhidas.push(l);
+      extras += 1;
+    };
     for (let posicao = 0; posicao < TABELAS_POR_NOME && extras < MAX_TABELAS_POR_NOME; posicao++) {
       for (const lista of porNome) {
         const l = lista[posicao];
-        if (!l || vistas.has(String(l["tabela"])) || extras >= MAX_TABELAS_POR_NOME) continue;
-        vistas.add(String(l["tabela"]));
-        escolhidas.push(l);
-        extras += 1;
+        if (!l || vistas.has(String(l["tabela"]))) continue;
+        acrescenta(l);
+        // as irmãs da mesma página: o nome fica numa tabela, as funções e o mandato em outras
+        if (typeof l["pageStart"] === "number") {
+          const ini = l["pageStart"];
+          const fim = typeof l["pageEnd"] === "number" ? l["pageEnd"] : ini;
+          for (const irma of await rodar(grafo, "tabelas_da_pagina", { ini, fim })) acrescenta(irma);
+        }
       }
     }
     saida.evidencias = escolhidas.map((l) => {
