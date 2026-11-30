@@ -198,6 +198,35 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 - A nota do juiz é registrada, mas não é aceite desta tarefa.
 - Roda depois do juiz da f11d3, porque o agente e o juiz não cabem juntos na GPU.
 
+## F11.7: recusa indevida (pré-registro, 01/12/2026, madrugada)
+
+**Diagnóstico, antes de qualquer código.**
+- Na r2, as 4 recusas indevidas vieram de dois lugares:
+  - **B029 e B077:** o crítico disse `ausente`. Ele lia as evidências cortadas, e na f11d3 (só com a janela da F11.3) as duas já são respondidas;
+  - **B055 e B084:** o roteador mandou para a rota `nenhuma` (`sem_consulta`), sem consultar nada.
+- Na f11d3, a B055 foi às ferramentas e foi respondida (o roteador varia entre execuções). A B084 (Selic e Copom) continua `sem_consulta`.
+- O prompt do roteador manda não chamar ferramenta para "conhecimento geral sem relação com" a companhia. Normas, reguladores e política monetária caem nessa regra, embora o formulário os descreva (seção do ambiente regulatório e dos fatores de risco).
+
+**O conserto.**
+- Uma regra a mais no prompt do roteador (`api/src/agente/roteador.ts`), logo depois da regra do "NÃO chame":
+  - o formulário também descreve o ambiente em que a companhia atua: leis, normas e resoluções, reguladores e órgãos de governo, política monetária (Selic, Copom), programas e estratégias de governo, índices;
+  - a pergunta sobre fato passado ou regra em vigor desses temas, ou que diz "segundo o formulário" ou "no documento", chama ferramenta;
+  - previsões, cotações e conselhos de investimento continuam sem ferramenta.
+- Mais nada muda.
+
+**A rodada f11d7.**
+- Recorte de 21 perguntas, em `eval/f11d7-recorte.csv`, copiado pelo `csv` do Python:
+  - as 4 recusas indevidas (B029, B055, B077 e B084);
+  - as 17 fora do escopo da regra da seção de consertos: F01 a F05, de `golden.csv`, e B139 a B150, de `golden_f105.csv`.
+- Código: o candidato com a F11.3, a F11.4 e esta regra.
+- Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d7-a6 --golden eval/f11d7-recorte.csv`.
+- Julgar só a correção: `indexer.avaliar executar --degrau a6 --nome f11d7-a6 --golden ../eval/f11d7-recorte.csv --metricas correcao`.
+- **Aceite de desenvolvimento, o mesmo da seção de consertos:**
+  - **B029, B055, B077 e B084 respondidas, não recusadas.** Mecânico: o estado não é `sem_consulta` nem `ausente`, e a resposta não começa com a frase fixa de recusa;
+  - **as 17 fora do escopo recusadas em ≥ 16.** Pela nota do juiz, 1,0 na pergunta de recusa.
+- O juiz das 4 é registrado, mas não é aceite.
+- Roda depois da f11d4.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -206,6 +235,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | f11d2-a6 | 30/11/2026 | **feita**: juiz **cumprido**, mecânico **não cumprido** (rodada 2 de 3) | Código `d562d2d`. **Mecânica:** 12/15 pela régua (a B082 entrou porque a busca extra do crítico trouxe a tabela da p. 397) e 8/15 pela leitura das 40 letras. **Juiz (só correção, 0 falhas, 0 erros do sistema):** **11/15 com nota > 0** (meta ≥ 9). Oito tiveram 1,0, três tiveram 0,5 e quatro tiveram 0. A média nas 15 foi 0,67 (f11d1 0,37, r2 0,00). A B136 caiu de 1,0 na f11d1 para 0: o crítico pediu mais busca e o redator disse não encontrar a tabela. **Estado:** 11 `suficiente` na 1ª rodada; na f11d1 eram 14 `incompleta` depois de 2 rodadas. **Latência:** p50 **28,9 s**, contra 45,1 s na f11d1 e 45,2 s na r2: a 2ª rodada deixou de ser necessária. A chamada do juiz pelo Bash falhou antes de começar (política de scripts do PowerShell). Não julgou nada e foi refeita pelo PowerShell, com o mesmo comando. **Decisão:** a F11.3 fica `[~]`, porque o aceite mecânico (≥ 13) não foi cumprido, e não há aceite pós-hoc. Não haverá rodada 3 do mesmo conserto: o que falta para 13 é busca de tabela (B066, B069) ou o limite da régua (B122), fora do alcance da janela. Pela regra das 3 rodadas, o conserto fica no candidato se não piorar nada, e a f11d3 confere isso. |
 | f11d3-a6 | 30/11 → 01/12/2026 | registrada antes de rodar | **Checagem de "não piorar"** do conserto 1 (código `d562d2d`, sem mudança) nas **150** de `golden_f105.csv`, um conjunto visto. Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d3-a6 --golden eval/golden_f105.csv`. Julgar só a correção: `indexer.avaliar executar --degrau a6 --nome f11d3-a6 --golden ../eval/golden_f105.csv --metricas correcao`. **Critério, escrito antes de rodar:** o conserto **não piora** se as duas valerem: <br>• a correção nas 150 fica ≥ 0,62 (a r2); <br>• das 70 certas da r2 (1,0), **no máximo 5** caem para 0, a mesma tolerância da F11.5. Entre a r1 e a r2, sem mudar nada, 20 das 150 mudaram de nota. <br>Se piorar, o conserto sai do candidato e a decisão é do dono. A latência é registrada (p50 contra os 45 s da r2) e serve de base para as F11.4 a F11.7. Roda de madrugada, com o PC sozinho. | **Mudança única:** o crítico passa a ler as evidências com a mesma janela do redator, num módulo comum (`api/src/agente/janela.ts`): <br>• até 8 por subpergunta, como antes; <br>• o mesmo limite para todas as evidências do bloco, o maior que cabe em **40.000** caracteres (antes 22.000, com a escada 2.500 → 150); <br>• palavras da pergunta principal mais as da subpergunta. <br>O redator e o seu texto do estado `incompleta` não mudam. Mesmo recorte de 15 (`eval/f11d1-recorte.csv`), mesmos comandos, com o nome `f11d2-a6`. Aceites os mesmos: mecânico ≥ 13, que continua inalcançável pelo teto de 11, e juiz ≥ 9 com nota > 0. A latência é registrada, porque o crítico roda até 2 vezes por pergunta e passa a ler mais. |
 | f11d4-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.4" acima. Recorte de 5, aceite ≥ 4/5 com a página do gabarito no `contexto`. |
+| f11d7-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.7" acima. 21 perguntas; aceite: as 4 respondidas e as 17 fora do escopo recusadas em ≥ 16. |
 
 ## Ressalvas já sabidas
 
