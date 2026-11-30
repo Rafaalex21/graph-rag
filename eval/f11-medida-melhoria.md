@@ -103,7 +103,10 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
 | nenhuma | 8 |
 
 - 24 das 100 estão no recorte.
-- sha256 da versão escrita: `golden_f11.csv` = `e637749143aacf47b99a7394aaac11d2df2eb3c2f0e844e4f8cc8fad8683cfee`; `f11-sorteio.json` = `7a53ab54a1d18a7157fcef5411099193bee9a17fdd7e6cadf82200649bd07e7c`.
+- sha256 da versão escrita, como está no git (com LF, pelo `.gitattributes`), no commit `bed438a`:
+  - `golden_f11.csv` = `c758ba2ff78610126acc628120751d3c8b50e2e644998b0711a4a1c624225777`;
+  - `f11-sorteio.json` = `f9144b9bdcb594829e8fb648d97b0b462ddaa047cdde3770941ba9379ba09202`.
+  - Para conferir: `git show bed438a:eval/golden_f11.csv | sha256sum`. A cópia de trabalho no Windows tem CRLF e dá outro hash.
 - **Amostra para o dono** (semente 11): C006, C012, C013, C019, C024, C025, C039, C058, C060, C061, C066, C069, C072, C076, C077, C079, C081, C082, C089, C100. Está em `eval/f11-amostra-revisao.md`.
 - **Congelamento:** pendente da revisão da amostra. O que o dono corrigir entra antes do congelamento, e o sha256 final é anotado aqui no commit que congela. Nenhum conserto (F11.3 em diante) começa antes disso.
 
