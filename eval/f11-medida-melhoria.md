@@ -1,0 +1,88 @@
+# F11: subir a correção do agente (medida fixada ANTES de mexer no código)
+
+Decisão do dono, 30/11/2026, depois da bateria de 150 (F10.4, antes numerada F10.5): "não vou deixar o cansaço quebrar o resultado que poderia ser melhor, abre a f11, vamos tentar melhorar o resultado antes de entregar". O artigo técnico passa para o fim desta fase.
+
+## Ponto de partida (r2 da bateria, `v1.0.1`, A6 nas 150)
+
+- Correção 0,62 (IC 0,56–0,68): 70 respostas certas, 46 parciais e 34 erradas.
+- As 34 erradas, lidas uma a uma:
+  - **20 "não encontrei".** Em 15 delas, a página do gabarito **estava** nas evidências do agente. Só 5 (B002, B030, B035, B075, B117) são falha de busca, e 4 dessas perguntam por pessoas.
+  - **4 recusas indevidas** (B029, B055, B077, B084), todas sobre normas ou órgãos externos que o formulário descreve.
+  - **10 respostas erradas com segurança:** contagem (B109, B135), número de outra tabela ou outro total (B092, B131), conta não feita ou errada (B119, B081) e 4 temáticas que não trazem o que o gabarito pede (B008, B036, B062, B093).
+- Achado do diagnóstico, antes de qualquer código: o redator recebe até 16 evidências com um teto de 24.000 caracteres. Com 16 evidências, **cada uma é cortada em 1.500 caracteres** (`api/src/agente/redator.ts`, `selecionar`), e um Pai tem uns 5.000. Nas 15 com a página certa, o trecho do gabarito (`evidencia`) aparece no texto que o redator leu em **2**. A conferência é mecânica: as primeiras 40 letras de cada parte da evidência, sem diferença de caixa e espaço. É o mesmo tipo de defeito da F9.4 (evidência cortada antes de o modelo ler), agora no redator.
+
+## Os conjuntos
+
+- **Desenvolvimento (pode ser lido à vontade):** `golden.csv` (60), `golden_novas.csv` (24) e `golden_f105.csv` (150), com as execuções já feitas. Os consertos são guiados por eles. Daqui em diante os três são **conjuntos vistos**: números neles passam a ser otimistas e não valem como aceite final.
+- **Teste (cego): `eval/golden_f11.csv`, 100 perguntas novas.** Não cabem 150: das 334 páginas do universo da F10.4 sobram 184 fora de todo gabarito, e 74 delas são currículos de administradores, que só servem para perguntas factuais e multi-hop. Cotas, na proporção das 60:
+
+| Categoria | Perguntas |
+|---|---:|
+| factual_textual | 25 |
+| numerica | 25 |
+| agregacao_filtro | 17 |
+| tematica_global | 17 |
+| multi_hop | 8 |
+| fora_do_escopo | 8 |
+| **total** | **100** |
+
+- **Regras: as mesmas da F10.4** (`eval/f105-medida-bateria.md`, seções "Sorteio das páginas" e "Regras de escrita"), com três mudanças:
+  - semente **11**;
+  - universo = as candidatas da F10.4 menos as páginas de gabarito de todos os conjuntos, **incluindo** `golden_f105.csv`;
+  - as 74 páginas puladas na F10.4 continuam no universo, porque podem servir a outra categoria.
+- **O conjunto de teste é escrito e congelado (commit com o sha256) antes do primeiro conserto.** Uma amostra de 20 perguntas, sorteada com a semente 11, vai ao dono para revisão. O que ele corrigir antes do congelamento entra. O que vier depois vira errata, e o relatório mostra os dois números.
+- **Nada do conjunto de teste roda no sistema antes da medida final, e nenhuma resposta dele é lida antes do relatório.**
+
+## Os consertos candidatos (desenvolvimento)
+
+Cada um vira uma tarefa no ETAPAS, com um aceite de desenvolvimento medido nos conjuntos vistos. Esses aceites guiam o trabalho, mas não são o aceite da fase. Um conserto que não cumprir o seu depois de 3 rodadas sai do candidato, ou fica, se não piorar nada, e a decisão é registrada.
+
+1. **Evidência inteira para o redator.** O redator passa a ver o trecho da evidência que responde à pergunta, não só o começo de cada Pai.
+   - Aceite de desenvolvimento (mecânico): nas 15 da r2 com a página certa na evidência, o trecho do gabarito chega ao redator em **≥ 13** (era 2).
+   - Aceite de desenvolvimento (com o juiz): **≥ 9** dessas 15 passam a ter nota > 0.
+2. **Busca por nome próprio.** Nomes de pessoas, órgãos e comitês acham as páginas certas, por exemplo com o índice de texto exato ou com a seção do formulário.
+   - Aceite de desenvolvimento: nas 5 falhas de busca (B002, B030, B035, B075, B117), a página do gabarito entra nas evidências em **≥ 4** (era 0).
+3. **Crítico parte por parte.** Uma pergunta com várias partes só sai quando cada parte tem resposta ou foi declarada ausente.
+   - Aceite de desenvolvimento: das 46 parciais da r2, **≥ 15** viram 1,0, e no máximo 5 das 70 certas caem. Para comparar: entre a r1 e a r2, sem mudar nada, 20 das 150 mudaram de nota.
+4. **Contas e contagens por código.** O modelo lista os itens ou os valores com a evidência de cada um, e um código conta, soma ou subtrai.
+   - Aceite de desenvolvimento: correção da agregação nas 25 da F10.4 de 0,36 para **≥ 0,55**.
+5. **Recusa indevida.** Normas, órgãos e índices externos que o formulário descreve deixam de ser tratados como fora do escopo.
+   - Aceite de desenvolvimento: B029, B055, B077 e B084 respondidas, não recusadas, e as 17 fora do escopo dos conjuntos vistos (12 da F10.4 e 5 das 60) recusadas em **≥ 16**.
+
+O índice não muda, se der. Um conserto que pedir reindexação é registrado antes, com o custo (~10 a 14 h).
+
+## Rodadas de desenvolvimento
+
+- O A6 com o código candidato, nos conjuntos vistos, com nome `f11dN-…` (N = 1, 2, …).
+- Uma rodada pode ser um recorte, com os ids listados antes de rodar. Conferências mecânicas (aceites 1 e 2) podem rodar sem o juiz.
+- Toda rodada entra na tabela de execuções antes de rodar, e toda rodada é contada, inclusive as que falharem.
+
+## A medida final (aceite da F11)
+
+Roda depois de o candidato estar fechado num commit, anotado na tabela antes de rodar.
+
+| Execução | Código | Conjunto |
+|---|---|---|
+| `f11-a6-base` | `v1.0.1` (a tag) | teste (100) |
+| `f11-a6` | candidato `v1.1` | teste (100) |
+| `f11-a3` | `v1.0.1` | teste (100), a linha de base vetorial |
+| `f11-a6-60` e `f11-a6-24` | candidato `v1.1` | as 60 e as 24 |
+
+O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de erro do sistema ou do juiz) são os de sempre. Uma execução de cada.
+
+**Aceite (todos precisam valer):**
+
+1. **Ganho:** a correção do A6 `v1.1` menos a do A6 `v1.0.1`, no conjunto de teste, é **≥ +0,05**, com o IC de 95% por *bootstrap* pareado (10.000 reamostragens, semente 11) **inteiro acima de zero**.
+2. **Fora do escopo:** no teste, o `v1.1` recusa **≥ 7 das 8**.
+3. **Sem regressão nos conjuntos da v1:** a correção do `v1.1` nas 60 e nas 24 não fica mais de 0,05 abaixo da v1 (0,87 e 0,77).
+4. **Latência:** a p50 do A6 `v1.1` no teste fica em **≤ 1,5 ×** a do `v1.0.1` no mesmo conjunto.
+
+- **Meta, não aceite:** 0,75 de correção no teste.
+- **Se o aceite não for cumprido:** a F11 fica `[~]`, o resultado é publicado como está, a `v1.0.1` continua sendo a versão do projeto, e o próximo passo é do dono. Não há aceite pós-hoc.
+- **Relatório:** `eval/resultados/f11-melhoria.md`, gerado por comando (`indexer.f11 relatorio`), sem LLM. Traz o geral, as categorias, as diferenças pareadas, a latência e as perguntas com erro.
+
+## Ressalvas já sabidas
+
+- O gabarito do conjunto de teste também é escrito por mim (Claude), e eu já conheço os pontos fracos do sistema. O sorteio tira a escolha das páginas, não a do texto da pergunta. A revisão da amostra pelo dono é a checagem possível.
+- Uma execução por versão: o IC pareado mede a incerteza da amostra de perguntas, não a variação entre execuções, que na F10.4 mudou a nota de 9 a 20 das 150 perguntas.
+- Com 100 perguntas, cada uma vale 0,01 e o IC de cada versão fica com uns ±0,07.

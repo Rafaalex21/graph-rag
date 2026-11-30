@@ -1,6 +1,6 @@
 # GraphRAG 100% local numa GPU de 16 GB
 
-*Rascunho para revisão (F10.4). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 em `eval/`. Onde o número é de uma execução só, está dito.*
+*Rascunho para revisão (F11.10). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 em `eval/`. Onde o número é de uma execução só, está dito.*
 
 ---
 
