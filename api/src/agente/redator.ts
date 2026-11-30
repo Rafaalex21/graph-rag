@@ -19,8 +19,7 @@ import type { EstadoDoCiclo } from "./ciclo.ts";
 import { declaracaoDeAusencia, dividirAfirmacoes, formatoNaoBrasileiro, numeroTemLastro, numerosDoTexto, type NumeroEncontrado } from "./numeros.ts";
 
 export const MAX_EVIDENCIAS = 16;
-const MAX_CARACTERES_EVIDENCIA = 3_000;
-const MAX_CARACTERES_DAS_EVIDENCIAS = 24_000;
+const MAX_CARACTERES_DAS_EVIDENCIAS = 40_000; // F11.3: ~10.400 tokens do Qwen no pior caso das 150; o slot tem 16.384
 const MAX_PERGUNTA = 2_000;
 const MAX_TOKENS = 700;
 const TEMPERATURA = 0.2;
@@ -119,17 +118,99 @@ const cortar = (t: string, max: number, linhas = false) => {
 };
 export const blindar = (t: string) => t.replace(/<\/?(?:evidencias|pergunta|historico|pedido)\s*>/gi, "[tag]");
 
-/** As evidências que vão ao modelo, na ordem recebida, com o identificador `E#` (1, 2, …). */
-export function selecionar(evidencias: readonly EvidenciaParaRedator[]): { ref: string; ev: EvidenciaParaRedator; texto: string }[] {
-  let limite = MAX_CARACTERES_EVIDENCIA;
-  let lista: { ref: string; ev: EvidenciaParaRedator; texto: string }[] = [];
-  for (let tentativa = 0; tentativa < 4; tentativa++) {
-    lista = evidencias.slice(0, MAX_EVIDENCIAS).map((ev, i) => ({ ref: `E${i + 1}`, ev, texto: cortar(ev.texto, limite, true) }));
-    const total = lista.reduce((s, x) => s + x.texto.length, 0);
-    if (total <= MAX_CARACTERES_DAS_EVIDENCIAS) break;
-    limite = Math.floor(limite / 2);
+// ---------- seleção do trecho que responde (F11.3, eval/f11-medida-melhoria.md) ----------
+// Antes, cada evidência era cortada no começo (16 × 1.500 caracteres) e o trecho que respondia, no meio de um Pai de ~5.000,
+// não chegava ao modelo. Agora: um limite igual para todas, o maior que cabe no total (as pequenas entram inteiras), e a
+// evidência maior que ele mostra a 1ª linha, o cabeçalho da tabela e as linhas com mais palavras da pergunta.
+
+const PALAVRAS_VAZIAS = new Set(
+  "a o e de da do das dos em no na nos nas um uma por para com sem que qual quais quanto quantos quantas como ao aos à às se seu sua seus suas é foi ser são entre sobre pelo pela pelos pelas banco brasil bb formulário".split(" "),
+);
+const MAX_LINHA = 600;
+const SALTO = "[…]";
+
+const semAcento = (t: string) => t.toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "");
+
+/** As palavras da pergunta que contam: 4 letras ou mais (pelas 6 primeiras, sem acento) e números de 2 dígitos ou mais. */
+export function termosDaPergunta(pergunta: string): Set<string> {
+  const ws = semAcento(pergunta).match(/[a-z0-9]+/g) ?? [];
+  const termos = new Set<string>();
+  for (const w of ws) {
+    if (w.length >= 4 && !PALAVRAS_VAZIAS.has(w)) termos.add(w.slice(0, 6));
+    if (/^[0-9]+$/.test(w) && w.length >= 2) termos.add(w);
   }
-  return lista;
+  return termos;
+}
+
+function pontuar(linha: string, termos: Set<string>): number {
+  const ws = new Set<string>();
+  for (const w of semAcento(linha).match(/[a-z0-9]+/g) ?? []) if (w.length >= 4) ws.add(w.slice(0, 6));
+  for (const d of linha.match(/\d{2,}/g) ?? []) ws.add(d);
+  let n = 0;
+  for (const w of ws) if (termos.has(w)) n += 1;
+  return n;
+}
+
+/** Cabe o texto em `limite` caracteres sem cortar no começo: 1ª linha, cabeçalho da tabela, linhas com mais termos (e as vizinhas), o resto do começo. */
+export function janela(texto: string, limite: number, termos: Set<string>): string {
+  const c = compactaLinhas(texto);
+  if (c.length <= limite) return c;
+  const pedacos: string[] = [];
+  for (const l of c.split("\n")) {
+    if (l.length > MAX_LINHA) pedacos.push(...l.split(/(?<=[.;:])\s+/).filter((s) => s !== ""));
+    else pedacos.push(l);
+  }
+  const n = pedacos.length;
+  const escolhidos = new Set<number>([0]);
+  let tamanho = pedacos[0]!.length + 1;
+  const pega = (j: number): void => {
+    escolhidos.add(j);
+    tamanho += pedacos[j]!.length + 1;
+  };
+  const cab = pedacos.findIndex((p) => p.startsWith("|"));
+  if (cab >= 0 && pedacos[cab]!.length + (cab + 1 < n ? pedacos[cab + 1]!.length : 0) + pedacos[0]!.length + 4 <= limite) {
+    if (!escolhidos.has(cab)) pega(cab);
+    if (cab + 1 < n && !escolhidos.has(cab + 1)) pega(cab + 1);
+  }
+  const cabe = (j: number) => j >= 0 && j < n && !escolhidos.has(j) && tamanho + pedacos[j]!.length + 2 <= limite;
+  const notas = pedacos.map((p) => pontuar(p, termos));
+  const ordem = [...notas.keys()].sort((a, b) => notas[b]! - notas[a]! || a - b);
+  for (const i of ordem) {
+    if (notas[i] === 0) break;
+    for (const j of [i, i + 1, i - 1]) if (cabe(j)) pega(j);
+  }
+  for (let j = 0; j < n; j++) if (cabe(j)) pega(j);
+  const saida: string[] = [];
+  let anterior = -1;
+  for (const i of [...escolhidos].sort((a, b) => a - b)) {
+    if (i !== anterior + 1) saida.push(SALTO);
+    saida.push(pedacos[i]!);
+    anterior = i;
+  }
+  if (anterior !== n - 1) saida.push(SALTO);
+  return saida.join("\n").slice(0, limite + 10);
+}
+
+/** O maior limite L tal que a soma de min(tamanho, L) cabe no total: as evidências pequenas entram inteiras, só as grandes são cortadas. */
+function limiteIgual(tamanhos: readonly number[], total: number): number {
+  const ls = [...tamanhos].sort((a, b) => a - b);
+  let resto = total;
+  for (let i = 0; i < ls.length; i++) {
+    if (ls[i]! * (ls.length - i) <= resto) resto -= ls[i]!;
+    else return Math.floor(resto / (ls.length - i));
+  }
+  return ls.length > 0 ? ls[ls.length - 1]! : 0;
+}
+
+/**
+ * As evidências que vão ao modelo, na ordem recebida, com o identificador `E#` (1, 2, …). `pergunta` escolhe o trecho de
+ * cada evidência longa; sem ela, o trecho é o do começo (mais o cabeçalho da tabela).
+ */
+export function selecionar(evidencias: readonly EvidenciaParaRedator[], pergunta = ""): { ref: string; ev: EvidenciaParaRedator; texto: string }[] {
+  const lista = evidencias.slice(0, MAX_EVIDENCIAS);
+  const limite = limiteIgual(lista.map((ev) => compactaLinhas(ev.texto).length), MAX_CARACTERES_DAS_EVIDENCIAS);
+  const termos = termosDaPergunta(pergunta);
+  return lista.map((ev, i) => ({ ref: `E${i + 1}`, ev, texto: janela(ev.texto, limite, termos) }));
 }
 
 export function montarMensagensRedator(entrada: EntradaRedator): Mensagem[] {
@@ -140,7 +221,7 @@ export function montarMensagensRedator(entrada: EntradaRedator): Mensagem[] {
       { role: "user", content: pergunta },
     ];
   }
-  const blocos = selecionar(entrada.evidencias).map((x) => `[${x.ref}] (${x.ev.paginas || "sem página"}) ${blindar(x.texto === "" ? `(${x.ev.tipo} sem texto)` : x.texto)}`);
+  const blocos = selecionar(entrada.evidencias, entrada.pergunta).map((x) => `[${x.ref}] (${x.ev.paginas || "sem página"}) ${blindar(x.texto === "" ? `(${x.ev.tipo} sem texto)` : x.texto)}`);
   const partes = [`<evidencias>\n${blocos.join("\n")}\n</evidencias>`, pergunta];
   if (entrada.estado === "incompleta" && entrada.faltando.trim() !== "") {
     partes.push(`O crítico apontou que falta nas evidências: ${blindar(cortar(entrada.faltando, 300))}. Responda só com o que as evidências sustentam. O que falta pode existir no documento e a busca não ter achado: não diga que "não consta no documento"; diga "Não encontrei nos trechos consultados" e o que faltou.`);
@@ -274,7 +355,7 @@ export async function redigir(llm: LlmDoRedator, entrada: EntradaRedator, opcoes
     return r;
   }
 
-  const selecionadas = selecionar(entrada.evidencias);
+  const selecionadas = selecionar(entrada.evidencias, entrada.pergunta);
   const porRef = new Map(selecionadas.map((x) => [x.ref, x.ev]));
   const refsValidas = new Set(porRef.keys());
   const mensagens = montarMensagensRedator(entrada);

@@ -72,7 +72,7 @@ export function montarMensagensDoArtefato(entrada: EntradaArtefato): { mensagens
   const tabelasPrimeiro = [...entrada.evidencias.filter((e) => e.tipo === "tabela"), ...entrada.evidencias.filter((e) => e.tipo !== "tabela")];
   // a tabela longa é cortada em 900 caracteres e escondia as linhas do fim (ADR-076): o modelo lê o cabeçalho e as linhas do pedido
   const lidas = tabelasPrimeiro.map((e) => (e.tipo === "tabela" ? { ...e, texto: focarTabela(e.texto, entrada.mensagem) } : e));
-  const selecionadas = selecionar(lidas).map((x) => ({ ...x, ev: tabelasPrimeiro[Number(x.ref.slice(1)) - 1]! })); // a conferência dos números usa a evidência original inteira
+  const selecionadas = selecionar(lidas, entrada.mensagem).map((x) => ({ ...x, ev: tabelasPrimeiro[Number(x.ref.slice(1)) - 1]! })); // a conferência dos números usa a evidência original inteira
   const blocos = selecionadas.map((x) => `[${x.ref}] (${x.ev.paginas || "sem página"}) ${blindar(x.texto === "" ? `(${x.ev.tipo} sem texto)` : x.texto)}`);
   const pedido = blindar(entrada.mensagem.replace(/\s+/g, " ").trim().slice(0, 1_000));
   return {

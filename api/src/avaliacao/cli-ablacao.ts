@@ -130,7 +130,7 @@ for (const c of casos) {
   let linha: Record<string, unknown>;
   try {
     const { r, resposta } = await responder(c["pergunta"] as string);
-    const vistas = selecionar(r.entrada.evidencias);
+    const vistas = selecionar(r.entrada.evidencias, r.entrada.pergunta);
     linha = {
       id,
       pergunta: c["pergunta"],
