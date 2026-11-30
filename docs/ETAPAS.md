@@ -409,6 +409,7 @@
   - depende: F11.3, F11.4, F11.5, F11.6, F11.7
 - [ ] **F11.9** Congelar a v1.1: tag `v1.1.0`, README com os números, ADR
   - aceite: aceite da F11.8 cumprido; números no README, quaisquer que sejam
+  - nota (30/11/2026, pergunta do dono): conferir o vídeo didático da arquitetura (`data/video/arquitetura/narracao_completa.txt`) contra o que a v1.1 mudar. Ele narra "doze ferramentas", "no máximo duas rodadas" e os números da escada da v1 (A6 0,87). O que ficar desatualizado é regravado, ou o vídeo ganha um aviso de que mostra a v1.0
   - depende: F11.8
 - [~] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
   - aceite: rascunho revisado
