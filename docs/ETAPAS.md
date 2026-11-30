@@ -393,9 +393,15 @@
     - 100 escritas e validadas (`erros: []`, 100 páginas distintas, 89 pulos com motivo), no commit `bed438a`.
     - Amostra de 20 em `eval/f11-amostra-revisao.md`, aprovada pelo dono sem correções.
     - Congelado com o sha256 `c758ba2f…5777` (conteúdo do git, LF), registrado na medida.
-- [ ] **F11.3** Evidência inteira para o redator: ele vê o trecho que responde, não só o começo de cada Pai
+- [~] **F11.3** Evidência inteira para o redator: ele vê o trecho que responde, não só o começo de cada Pai
   - aceite: nas 15 da r2 com a página certa na evidência, o trecho do gabarito chega ao redator em ≥ 13 (era 2), e ≥ 9 delas passam a ter nota > 0
   - depende: F11.2
+  - nota (30/11/2026): `api/src/agente/janela.ts`, usado pelo redator e pelo crítico. O limite é igual para todas as evidências, 40.000 caracteres no total, e de cada evidência longa vai o trecho com mais palavras da pergunta, não o começo.
+    - **Rodada 2 (f11d2):** juiz **11/15** com nota > 0 (era 0), **cumprido**. Mecânico **12/15**, **não cumprido**.
+    - **Rodada 1 (f11d1, só o redator):** 11/15 e 8/15.
+    - O teto de 11 foi sabido antes de rodar: a B066 e a B069 são falha de busca de tabela, e a B122 é limite da régua. A rodada 1 teve 11 e a rodada 2 teve 12 porque a busca extra do crítico trouxe a tabela da B082.
+    - **Latência:** p50 de 45 s para 29 s nas 15, porque o crítico fecha na 1ª rodada.
+    - **Sem aceite pós-hoc.** A f11d3, nas 150, confere se o conserto não piora nada. Detalhes em `eval/f11-medida-melhoria.md`.
 - [ ] **F11.4** Busca por nome próprio (pessoas, órgãos, comitês)
   - aceite: nas 5 falhas de busca da r2 (B002, B030, B035, B075, B117), a página do gabarito entra nas evidências em ≥ 4 (era 0)
   - depende: F11.2
