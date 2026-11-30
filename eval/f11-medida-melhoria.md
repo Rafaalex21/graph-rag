@@ -113,6 +113,62 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
   - Daqui em diante, qualquer correção vira errata, e o relatório final mostra os dois números.
   - Os consertos (F11.3 em diante) podem começar.
 
+## F11.3: evidência inteira para o redator (pré-registro, 30/11/2026)
+
+**Desenho (decidido numa simulação offline, antes de qualquer código e de qualquer rodada).**
+- A simulação refaz o que o redator leu na r2 do A6 nas 150. Ela reconstrói o texto inteiro de cada evidência (o Pai ou a tabela cujo texto começa pelo que o redator viu) e aplica a seleção nova. A seleção atual, aplicada às evidências reconstruídas, reproduz o que a r2 gravou, sem nenhuma diferença.
+- Resultado nas 15 (régua definida abaixo):
+
+| Seleção | Trecho do gabarito chega ao redator |
+|---|---:|
+| a atual (16 × 1.500 caracteres, 24.000 no total) | 1 de 15 |
+| corta só as maiores, 24.000 no total | 5 |
+| janela pela pergunta, 24.000 | 8 |
+| janela pela pergunta, 32.000 | 9 |
+| **janela pela pergunta, 40.000** | **11** |
+| peso maior para as 2 a 6 primeiras evidências (24.000 a 32.000) | 8 a 10 |
+
+- Nas 55 respostas certas da r2 cujo trecho o redator via, nenhuma das variantes acima com janela deixa de mostrá-lo.
+- **O conserto** (`selecionar` em `api/src/agente/redator.ts`):
+  - continua com até 16 evidências;
+  - o teto total vai de 24.000 para **40.000 caracteres**;
+  - o limite por evidência deixa de ser cortado pela metade e passa a ser o mesmo para todas, o maior que cabe no total. As menores entram inteiras e só as maiores são cortadas;
+  - uma evidência maior que o limite não é mais cortada no começo. Ela é partida em linhas, e as linhas com mais de 600 caracteres em frases. Fica a primeira linha, mais o cabeçalho da tabela, se houver. Depois entram as linhas com mais palavras da pergunta, cada uma com as vizinhas. O que sobrar de espaço é preenchido do começo. Cada salto vira `[…]`;
+  - as palavras da pergunta são as de 4 letras ou mais, sem acento, comparadas pelas 6 primeiras letras, mais os números de 2 dígitos ou mais;
+  - o crítico não muda nesta rodada.
+- **Tokens:** nos 12 maiores casos das 150 com a janela de 40.000, as evidências dão de 8.893 a 10.426 tokens do Qwen (medidos no `/tokenize` do servidor). Com o sistema, a pergunta e os 700 de saída, isso cabe nos 16.384 tokens de cada slot (`-c 32768 -np 2`).
+- **Latência:** a mediana do texto das evidências sobe de ~16.200 para ~21.500 caracteres. A F11.8 confere a p50.
+
+**A régua mecânica, escrita antes de rodar.**
+- Cada parte da coluna `evidencia` (separadas por `&&`) é lida como a lê o `validar_golden.py`: uma expressão regular, sem diferença de caixa, com espaço flexível.
+- A busca é feita no texto que o redator leu (o `contexto` do `respostas.jsonl`), juntando as evidências, sem a marcação de tabela (`|` e `---`). Uma pergunta conta quando todas as partes aparecem.
+- A leitura da medida (as 40 primeiras letras, com a marcação de tabela) também vai para o registro. Ela falha por construção em partes escritas como expressão regular, como `7\s?\(sete\)` na B024, e em linhas de tabela.
+- Na r2, pela régua acima, o trecho chega em **1** das 15. O "2" da seção "Ponto de partida" é da leitura das 40 letras.
+
+**Teto sabido antes de rodar.**
+- Em 4 das 15, nenhuma seleção do redator alcança o trecho:
+  - **B066:** a tabela da p. 357 não está em nenhuma evidência;
+  - **B069:** a data 10/09/2026, na tabela da p. 301, também não está;
+  - **B082:** a linha de 30/03/2023, na tabela da p. 397, também não está;
+  - **B122:** o "VIII." do gabarito existe no PDF, mas a numeração romana não sobrou no texto extraído.
+- As três primeiras são falha de busca de tabela: a página certa estava nas evidências, mas por outro trecho. A quarta é um limite da régua.
+- O máximo alcançável é **11 de 15**, e o aceite mecânico de desenvolvimento (**≥ 13**) não pode ser cumprido por este conserto. **O aceite não muda.** Se ele falhar, vale a regra das 3 rodadas: o conserto sai, ou fica se não piorar nada, e a decisão é registrada. O diagnóstico de abertura contou "página certa nas evidências", não "trecho nas evidências". O erro foi meu, e fica registrado.
+- O aceite com o juiz (**≥ 9** das 15 com nota > 0) continua alcançável.
+
+**A rodada f11d1.**
+- Recorte: B005 B024 B046 B052 B056 B066 B068 B069 B082 B083 B090 B104 B122 B123 B136.
+- As 15 linhas vão para `eval/f11d1-recorte.csv`, copiadas de `golden_f105.csv` pelo `csv` do Python.
+- Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d1-a6 --golden eval/f11d1-recorte.csv`.
+- Julgar só a correção: `uv run python -m indexer.avaliar executar --degrau a6 --nome f11d1-a6 --golden ../eval/f11d1-recorte.csv --metricas correcao`.
+- Mesmo índice, mesmo juiz e mesmos modelos. Uma execução.
+- Antes de rodar: o `npm run typecheck`, e a seleção em TypeScript conferida contra a simulação em Python nas 150. Os textos devem ser iguais, e a diferença fica registrada se houver.
+
+## Tabela de execuções (desenvolvimento)
+
+| Rodada | Data | Situação | Comando e notas |
+|---|---|---|---|
+| f11d1-a6 | 30/11/2026 | registrada antes de rodar | Seção "F11.3" acima. |
+
 ## Ressalvas já sabidas
 
 - O gabarito do conjunto de teste também é escrito por mim (Claude), e eu já conheço os pontos fracos do sistema. O sorteio tira a escolha das páginas, não a do texto da pergunta. A revisão da amostra pelo dono é a checagem possível.
