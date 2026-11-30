@@ -472,9 +472,12 @@ export async function buscarTabelas(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
     const escolhidas = ordenadas.slice(0, limite);
     // F11.4: as tabelas com os nomes próprios da pergunta, por frase exata (a 1ª de cada nome, depois a 2ª…), sem repetir
     const porNome: Linha[][] = [];
+    const nomeDaLista = new Map<Linha[], string>();
     for (const nome of nomesProprios(pergunta)) {
       try {
-        porNome.push(await rodar(grafo, "tabelas_por_nome", { q: `"${nome.replace(ESPECIAIS, "\\$1")}"`, k: TABELAS_POR_NOME }));
+        const achadas = await rodar(grafo, "tabelas_por_nome", { q: `"${nome.replace(ESPECIAIS, "\\$1")}"`, k: TABELAS_POR_NOME });
+        porNome.push(achadas);
+        nomeDaLista.set(achadas, nome);
       } catch (e) {
         saida.aviso = `busca por nome indisponível (índice table_ft): ${mensagemDe(e).slice(0, 120)}`;
         break;
@@ -482,23 +485,26 @@ export async function buscarTabelas(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
     }
     const vistas = new Set(escolhidas.map((l) => String(l["tabela"])));
     let extras = 0;
-    const acrescenta = (l: Linha): void => {
-      if (vistas.has(String(l["tabela"])) || extras >= MAX_TABELAS_POR_NOME) return;
-      vistas.add(String(l["tabela"]));
-      escolhidas.push(l);
-      extras += 1;
-    };
     for (let posicao = 0; posicao < TABELAS_POR_NOME && extras < MAX_TABELAS_POR_NOME; posicao++) {
       for (const lista of porNome) {
         const l = lista[posicao];
-        if (!l || vistas.has(String(l["tabela"]))) continue;
-        acrescenta(l);
-        // as irmãs da mesma página: o nome fica numa tabela, as funções e o mandato em outras
-        if (typeof l["pageStart"] === "number") {
-          const ini = l["pageStart"];
-          const fim = typeof l["pageEnd"] === "number" ? l["pageEnd"] : ini;
-          for (const irma of await rodar(grafo, "tabelas_da_pagina", { ini, fim })) acrescenta(irma);
-        }
+        if (!l || vistas.has(String(l["tabela"])) || extras >= MAX_TABELAS_POR_NOME) continue;
+        // o currículo é partido em tabelas irmãs na mesma página (nome e CPF; funções; comitê e mandato), e só a do nome
+        // traz o nome: a do nome e as irmãs viram UMA evidência, na ordem da página, para o redator ligar as partes (F11.4c)
+        const ini = typeof l["pageStart"] === "number" ? l["pageStart"] : null;
+        const fim = typeof l["pageEnd"] === "number" ? l["pageEnd"] : ini;
+        const pagina = ini === null || fim === null ? [l] : await rodar(grafo, "tabelas_da_pagina", { ini, fim });
+        const juntas = pagina.some((t) => String(t["tabela"]) === String(l["tabela"])) ? pagina : [l, ...pagina];
+        const novas = juntas.filter((t) => !vistas.has(String(t["tabela"])) || String(t["tabela"]) === String(l["tabela"]));
+        for (const t of novas) vistas.add(String(t["tabela"]));
+        extras += novas.length;
+        const rotulo = ini === null ? "da mesma página" : ini === fim ? `da p. ${ini}` : `das p. ${ini}-${fim}`;
+        escolhidas.push({
+          ...l,
+          descricao: `Tabelas ${rotulo}, na ordem da página (as linhas sem nome são da mesma pessoa ou do mesmo assunto da tabela com o nome "${nomeDaLista.get(lista) ?? ""}"):`,
+          escala: null,
+          markdown: novas.map((t) => `${String(t["descricao"] ?? "")}\n${String(t["markdown"] ?? "")}`).join("\n\n"),
+        });
       }
     }
     saida.evidencias = escolhidas.map((l) => {
