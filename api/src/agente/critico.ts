@@ -17,13 +17,14 @@
 import { z } from "zod";
 import { LlmAbortadoError, type Mensagem, type Perfil } from "../llm/index.ts";
 import { chave, type LlmDeJson } from "./atualizador.ts";
+import { compactaLinhas, janela, limiteIgual, termosDaPergunta } from "./janela.ts";
 
 export const MAX_PERGUNTAS_EXTRAS = 3;
 const MIN_PERGUNTA = 8;
 const MAX_FALTANDO = 300;
 const MAX_EVIDENCIAS_POR_SUB = 8;
-const MAX_CARACTERES_EVIDENCIA = 2_500;
-const MAX_CARACTERES_DAS_EVIDENCIAS = 22_000;
+// F11.3 (f11d2): a mesma janela do redator; antes, 2.500 caracteres do começo de cada evidência, descendo a 150, em 22.000
+const MAX_CARACTERES_DAS_EVIDENCIAS = 40_000;
 const MAX_PERGUNTA = 2_000;
 const TIMEOUT_MS = 60_000;
 const MAX_TOKENS = 400;
@@ -135,24 +136,26 @@ function blindar(texto: string): string {
   return texto.replace(/<\/?(?:evidencias|pergunta|ja_perguntado)\s*>/gi, "[tag]");
 }
 
-/** Como `cortar`, mas **mantém as quebras de linha** (uma tabela em Markdown tem uma linha por linha da tabela; achatada, o crítico não acha a célula e pede busca de um valor que já veio). */
-function cortarLinhas(texto: string, maximo: number): string {
-  const t = texto.replace(/[ \t\f\v]+/g, " ").replace(/ ?\r?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim();
-  return t.length > maximo ? `${t.slice(0, maximo).trimEnd()}…` : t;
-}
-
 function cortar(texto: string, maximo: number): string {
   const t = compacta(texto);
   return t.length > maximo ? `${t.slice(0, maximo).trimEnd()}…` : t;
 }
 
-function blocoDeEvidencias(subs: SubParaCritica[], maxCaracteres: number): string {
+/**
+ * As evidências de cada subpergunta (até 8), pela janela do redator (`janela.ts`): o mesmo limite para todas, o maior que
+ * cabe no total, e de cada evidência longa o trecho com mais palavras da pergunta e da subpergunta, não o começo (mantém as
+ * quebras de linha: achatada, a tabela esconde a célula e o crítico pede busca de um valor que já veio).
+ */
+function blocoDeEvidencias(pergunta: string, subs: SubParaCritica[]): string {
+  const lidas = subs.flatMap((s) => s.evidencias.slice(0, MAX_EVIDENCIAS_POR_SUB));
+  const limite = limiteIgual(lidas.map((e) => compactaLinhas(e.texto).length), MAX_CARACTERES_DAS_EVIDENCIAS);
   const linhas: string[] = [];
   subs.forEach((s, i) => {
     linhas.push(`Subpergunta ${i + 1}: ${blindar(cortar(s.pergunta, 400))}`);
     if (s.evidencias.length === 0) linhas.push("(nenhuma evidência)");
+    const termos = termosDaPergunta(`${pergunta} ${s.pergunta}`);
     for (const e of s.evidencias.slice(0, MAX_EVIDENCIAS_POR_SUB)) {
-      const texto = cortarLinhas(e.texto, maxCaracteres);
+      const texto = janela(e.texto, limite, termos);
       linhas.push(`[${e.paginas || "sem página"}] ${blindar(texto === "" ? `(${e.tipo} sem texto)` : texto)}`);
     }
     for (const erro of s.erros) linhas.push(`Erro da ferramenta: ${blindar(cortar(erro, 160))}`);
@@ -161,11 +164,7 @@ function blocoDeEvidencias(subs: SubParaCritica[], maxCaracteres: number): strin
 }
 
 export function montarMensagensCritico(entrada: EntradaCritico): Mensagem[] {
-  let bloco = "";
-  for (const limite of [MAX_CARACTERES_EVIDENCIA, 1_200, 600, 300, 150]) {
-    bloco = blocoDeEvidencias(entrada.subperguntas, limite);
-    if (bloco.length <= MAX_CARACTERES_DAS_EVIDENCIAS) break;
-  }
+  const bloco = blocoDeEvidencias(entrada.pergunta, entrada.subperguntas);
   const feitas = [...new Set([...entrada.subperguntas.map((s) => s.pergunta), ...(entrada.jaPerguntadas ?? [])])];
   const partes = [
     `<pergunta>${blindar(cortar(entrada.pergunta, MAX_PERGUNTA))}</pergunta>`,
