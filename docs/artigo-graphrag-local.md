@@ -159,9 +159,16 @@ Entre parênteses, o IC de 95%. Três leituras:
 
 O conserto não pediu reindexar nada ([ADR-085](adr/ADR-085-conserto-do-reranker.md)). O servidor passou a ter 4 slots com 4.096 tokens cada, e os clientes refazem a chamada em duas metades quando o servidor devolve um erro HTTP. A mediana do rerank foi de 1,02 para 1,17 s. Com o código consertado (tag `v1.0.1`), rodei a bateria inteira de novo:
 
-*[PREENCHER com `eval/resultados/f105r2-bateria.md`: r1 × r2 lado a lado e as linhas de 500 do rerank na r2.]*
+| Degrau | Rodada | Correção | Página citada | Acerto numérico | Erros do sistema | Linhas de 500 do rerank |
+|---|---|---:|---:|---:|---:|---:|
+| A3 | r1 (`v1.0.0`) | 0,49 | 0,58 | 0,47 | 2 | sem log guardado |
+| A3 | r2 (`v1.0.1`) | 0,51 (0,43 a 0,58) | 0,58 | 0,47 | **0** | **0** |
+| A6 | r1 (`v1.0.0`) | 0,63 | 0,87 | 0,78 | 0 | 18 |
+| A6 | r2 (`v1.0.1`) | 0,62 (0,56 a 0,68) | 0,86 | 0,71 | **0** | **0** |
 
-Os números da r1 ficam publicados como estão: são os da v1 congelada.
+O conserto fez o que prometia: nenhum erro e nenhum 500 nas 300 respostas, e as duas perguntas que caíam agora saem certas. Os números ficaram onde estavam, empatados pela regra de 0,05. O ganho pareado do A6 sobre o A3 na r2 é +0,11 na correção (0,02 a 0,20), ainda com o intervalo inteiro acima de zero. As três leituras de cima valem também na r2, e a agregação invertida ficou mais clara: 0,36 no A6 contra 0,56 no A3.
+
+A segunda rodada também mostrou algo que uma só escondia: **quanto a nota varia de uma execução para outra.** Com o mesmo código, índice e juiz, 9 das 150 perguntas mudaram de nota no A3 e 20 no A6 (9 subiram, 11 caíram). O acerto numérico do A6 foi de 0,78 para 0,71 porque 4 das 49 perguntas numéricas caíram e 1 subiu. O agente faz várias chamadas ao LLM por pergunta, e cada uma pode sair diferente. Com uma execução por rodada, não dá para separar o efeito do conserto dessa variação. Por isso as duas rodadas ficam publicadas, cada uma com a sua versão, e a de referência passa a ser a r2, a do código atual.
 
 ## Onde não chegou
 
@@ -173,7 +180,7 @@ Metas fixadas no início e não atingidas, com o número:
 
 E as ressalvas que valem para tudo acima:
 
-- **Uma execução por degrau.** A variância do Qwen (temperatura 0,2) e do juiz não foi medida.
+- **Uma execução por degrau.** A variância do Qwen (temperatura 0,2) e do juiz não foi medida a fundo. A única pista são as duas rodadas da bateria de 150: entre elas, 9 perguntas mudaram de nota no A3 e 20 no A6.
 - **O golden e os rótulos de calibração do juiz foram escritos por um assistente de IA** (Claude), não por especialistas no documento. O grupo de 24 novas é a checagem contra sobreajuste, mas são 24 perguntas: cada uma vale 0,042.
 - **As 60 perguntas são otimistas.** Foi nelas que as falhas foram lidas.
 
@@ -211,7 +218,7 @@ Foram cinco gravações. As duas primeiras falharam pelo mesmo motivo, e ele vir
 
 ## Reproduzir
 
-Código, ADRs e medidas: este repositório. A versão medida é a tag `v1.0.0`. O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README e, para os números da v1, o comando é `uv run python -m indexer.f95 v1`, que os regera sem chamar o LLM.
+Código, ADRs e medidas: este repositório. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`).
 
 ---
 

@@ -32,6 +32,21 @@ Em 24 perguntas novas, escritas depois e nunca usadas para ajustar nada: A3 0,48
 
 **O que os números dizem:** de A1 a A5 tudo empata; ter o documento é o que importa, e o grafo sozinho não muda a nota. O salto do A6 vem do **ciclo do agente**: o crítico lê a evidência inteira e pede mais busca quando falta o valor, e as tabelas do documento entram junto de toda pergunta roteada. É ele que leva a agregação de 0,00 a 0,70 e a numérica de 0,47 a 0,90 ([ADR-081](docs/adr/ADR-081-correcao-das-falhas-do-agente.md), [ADR-082](docs/adr/ADR-082-congelamento-da-v1.md)).
 
+### Bateria final: 150 perguntas em páginas sorteadas
+
+Para fechar o projeto, 150 perguntas novas, escritas sobre páginas sorteadas (semente fixa) fora de todo gabarito anterior, congeladas com sha256 antes de rodar ([medida](eval/f105-medida-bateria.md)). Só o A3 e o A6, com IC de 95% por *bootstrap*. Foram duas rodadas, cada uma com a sua versão:
+
+| Rodada | Degrau | Correção | Página citada | Acerto numérico | Erros do sistema |
+|---|---|---:|---:|---:|---:|
+| r1, `v1.0.0` ([relatório](eval/resultados/f105-bateria.md)) | A3 | 0,49 (0,42 a 0,56) | 0,58 | 0,47 | 2 |
+| | A6 | 0,63 (0,56 a 0,69) | 0,87 | 0,78 | 0 |
+| **r2, `v1.0.1`** ([relatório](eval/resultados/f105r2-bateria.md)) | A3 | 0,51 (0,43 a 0,58) | 0,58 | 0,47 | 0 |
+| | A6 | **0,62** (0,56 a 0,68) | **0,86** | **0,71** | 0 |
+
+- **O A6 cai de 0,87 (nas 60) para 0,62 (nas 150).** É o tamanho do otimismo de medir onde se ajustou. O ganho sobre o A3 continua, menor: +0,11 na correção (IC 0,02 a 0,20), +0,28 na página citada, +0,24 no acerto numérico. A agregação inverte (A6 0,36 contra A3 0,56).
+- **A r1 achou um bug.** O reranker dava HTTP 500 ("Context size has been exceeded") em algumas perguntas: 2 erros no A3 e 18 linhas de 500 engolidas pelo agente no A6. A causa eram 4 slots dividindo um contexto só de 4.096 tokens. O conserto ([ADR-085](docs/adr/ADR-085-conserto-do-reranker.md), tag `v1.0.1`) não mexeu no índice, e a r2 rodou sem nenhum erro e sem nenhum 500.
+- **Entre as rodadas, os números empatam** (diferença < 0,05), menos o acerto numérico do A6, que perdeu 3 de 49 perguntas. Com o mesmo índice e juiz, 9 perguntas mudaram de nota no A3 e 20 no A6: é a variação entre execuções, e uma só rodada não a separa do efeito do conserto. A r1 fica publicada como foi medida; a referência é a r2.
+
 ### Metas da v1 (ARQUITETURA §1.3)
 
 | Meta | Resultado |
@@ -227,7 +242,7 @@ Com o Neo4j e o llama-swap no ar e o instalador rodado com `-ComOpcionais -ComHi
 .\infra\rodar-f95.ps1 -Fase tabela     # regera eval\resultados\v1.md
 ```
 
-Os degraus A0 a A3 e o A6 têm os comandos em [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) e em [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Toda medida deste projeto foi escrita e commitada **antes** de rodar, com a regra de aceite, e toda execução fica contada, inclusive as que falharam.
+A bateria de 150 roda com `.\infra\rodar-f105.ps1 -Rodada r2` (~9 h 30 nesta máquina, retomável: pula as perguntas já respondidas e julgadas) e termina gerando `eval\resultados\f105r2-bateria.md`. Os degraus A0 a A3 e o A6 têm os comandos em [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) e em [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Toda medida deste projeto foi escrita e commitada **antes** de rodar, com a regra de aceite, e toda execução fica contada, inclusive as que falharam.
 
 ## Onde está o quê
 
