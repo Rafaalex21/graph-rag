@@ -227,6 +227,30 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 - O juiz das 4 é registrado, mas não é aceite.
 - Roda depois da f11d4.
 
+## F11.5: respostas completas, parte por parte (pré-registro, 01/12/2026, madrugada)
+
+**Diagnóstico, antes de qualquer código.**
+- Li as justificativas do juiz nas 36 parciais da r2 que continuam 0,5 na f11d3.
+- A maioria responde o principal e **omite detalhes** que as evidências trazem e o gabarito pede: o prazo de 60 meses (B021), a variação percentual (B041, B070), a condição ou o motivo (B087, B101), o limite de reconduções (B103) e o detalhamento de uma conta (B057, B067).
+- Só umas 4 deixam uma parte sem resposta ou dizem não ter achado uma parte: B038, B074, B114 e B120.
+- As respostas são curtas, com mediana de 281 caracteres. Nenhuma bateu no limite de 700 tokens.
+- A regra 5 do redator pede resposta "direta e sem preâmbulo".
+
+**O conserto. O mecanismo muda; o aceite, não.**
+- O candidato da seção de consertos era "crítico parte por parte". O diagnóstico mostra que o defeito principal está no redator. Por isso o conserto vai para o redator, e o aceite de desenvolvimento continua o mesmo:
+  - **regra 5 nova:** responder todas as partes da pergunta, uma a uma, e trazer de cada parte os detalhes que as evidências dão (valores e quanto variaram, datas e prazos, percentuais, condições, exceções, motivos, a norma citada). Usar lista quando a pergunta tem várias partes ou pede uma lista;
+  - **`MAX_TOKENS` do redator:** de 700 para **1.000**, para a resposta mais completa caber.
+- O crítico não muda.
+
+**A rodada f11d5.**
+- Nas **150** de `golden_f105.csv`, com o candidato acumulado: F11.3, F11.4 (`5eac279`), F11.7 (`7e2daf6`) e este conserto.
+- Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d5-a6 --golden eval/golden_f105.csv`.
+- Julgar só a correção.
+- **Aceite de desenvolvimento, o da seção de consertos:** das 46 parciais da r2, **≥ 15 viram 1,0**, e **no máximo 5 das 70 certas da r2 caem**. "Cair" é ir para uma nota menor que 1,0.
+- **Confusão registrada antes de rodar:** a f11d5 mede o acumulado, sem isolar este conserto. Ela também serve de checagem de "não piorar" da F11.4 e da F11.7 nas 150, contra a f11d3 (0,713).
+- Se a correção nas 150 ficar abaixo da f11d3, a f11d6 refaz a medida sem este conserto, para separar a causa.
+- A latência é registrada, porque respostas maiores custam tempo de geração.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -236,6 +260,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | f11d3-a6 | 30/11/2026 | **feita**: o conserto **não piora**, e fica no candidato | Código `d562d2d`, nas 150. Gerar 17:39–18:53, julgar até 19:16. 0 erros do sistema, 0 falhas do juiz. **Correção 0,713, contra 0,62 na r2.** Das 70 certas da r2, **1 cai para 0** (B080; o limite era 5) e 3 caem para 0,5. Ao todo, 30 das 150 mudaram de nota: 11 foram de 0 para 1,0, 8 de 0,5 para 1,0, 5 de 0 para 0,5, 2 de 0,5 para 0 e 3 de 1,0 para 0,5. Para comparar, 20 mudaram entre a r1 e a r2 sem mudar nada. Por categoria, f11d3 contra r2: agregação 0,56 × 0,36; multi-hop 0,71 × 0,46; numérica 0,86 × 0,79; factual 0,67 × 0,61; temática 0,58 × 0,54; fora do escopo 1,00 × 1,00. Estados: `incompleta` de 34 para 14. Latência: p50 25,5 s, contra 25,4 s. **Leituras:** (1) a agregação já passa do alvo da F11.6 (≥ 0,55) só com a janela da F11.3. Isso **não** fecha a F11.6, porque o aceite é de outro conserto, e a decisão sobre ela fica registrada na tarefa; (2) das 46 parciais da r2, só 8 viraram 1,0, e o alvo da F11.5 (≥ 15) continua em aberto; (3) 3 das 4 recusas indevidas já são respondidas (B029, B055, B077), e a B084 continua recusada pelo roteador. São números num conjunto visto, que não valem como aceite final. |
 | f11d4-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.4" acima. Recorte de 5, aceite ≥ 4/5 com a página do gabarito no `contexto`. |
 | f11d7-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.7" acima. 21 perguntas; aceite: as 4 respondidas e as 17 fora do escopo recusadas em ≥ 16. |
+| f11d5-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.5" acima. 150 perguntas, candidato acumulado; aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. |
 
 ## Ressalvas já sabidas
 
