@@ -43,6 +43,13 @@ CRIAR_INDICE_FT = (
     "CREATE FULLTEXT INDEX child_ft IF NOT EXISTS FOR (n:Child) ON EACH [n.text] "
     "OPTIONS {indexConfig: {`fulltext.analyzer`: 'brazilian'}}"
 )
+# F11.4: texto exato nas tabelas, para a busca por nome próprio do `buscar_tabelas`
+# (api/src/ferramentas/busca.ts). Os currículos dos administradores e os processos estão em :Table;
+# o nome da pessoa não aparece em nenhum Pai.
+CRIAR_INDICE_FT_TABELAS = (
+    "CREATE FULLTEXT INDEX table_ft IF NOT EXISTS FOR (n:Table) ON EACH [n.markdown, n.description] "
+    "OPTIONS {indexConfig: {`fulltext.analyzer`: 'brazilian'}}"
+)
 # F9.3 (bake-off de embeddings): a medida troca estes dois ganchos para buscar em outro índice vetorial e
 # formatar a consulta como o modelo candidato pede. Os padrões são os da produção; nada fora da medida
 # os altera.
@@ -194,6 +201,7 @@ def buscar(
 
 def criar_indice_texto(driver: Any, banco: str = "neo4j", espera: int = 300) -> dict:
     driver.execute_query(CRIAR_INDICE_FT, database_=banco)
+    driver.execute_query(CRIAR_INDICE_FT_TABELAS, database_=banco)
     driver.execute_query(f"CALL db.awaitIndexes({espera})", database_=banco)
     registros, _, _ = driver.execute_query(
         "SHOW INDEXES YIELD name, type, state, populationPercent, options WHERE name = 'child_ft' "

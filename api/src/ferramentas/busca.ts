@@ -46,6 +46,8 @@ export const TOP_PADRAO = 6; // Pais devolvidos (§5.1)
 export const LIMITE_DE_CARACTERES = 6000; // ~1.500 tokens do reranker (ADR-011); só vale para a nota
 export const PERGUNTAS_DE_TABELA = 20; // perguntas hipotéticas lidas de `question_vec`
 export const TABELAS_PADRAO = 3;
+export const TABELAS_POR_NOME = 3; // F11.4: as primeiras de cada frase exata em `table_ft`
+export const MAX_TABELAS_POR_NOME = 4; // F11.4: no máximo, a mais das do vetor
 export const LIMITE_MARKDOWN = 10_000;
 export const LIMITE_RESPOSTA_JA_DADA = 8000;
 
@@ -68,6 +70,13 @@ export const CONSULTAS_BUSCA = {
     "RETURN node.id AS id, score, t.id AS tabela, t.markdown AS markdown, t.description AS descricao, " +
     "t.pageStart AS pageStart, t.pageEnd AS pageEnd, t.scale AS escala, t.currency AS moeda, s.path AS caminho " +
     "ORDER BY score DESC",
+  // F11.4: texto exato nas tabelas (o currículo de cada administrador e os processos estão em :Table, não nos Pais)
+  tabelas_por_nome:
+    "CALL db.index.fulltext.queryNodes('table_ft', $q, {limit: $k}) YIELD node AS t, score " +
+    "OPTIONAL MATCH (s:Section)-[:HAS_TABLE]->(t) " +
+    "RETURN t.id AS tabela, score, t.markdown AS markdown, t.description AS descricao, " +
+    "t.pageStart AS pageStart, t.pageEnd AS pageEnd, t.scale AS escala, t.currency AS moeda, s.path AS caminho " +
+    "ORDER BY score DESC",
 } as const;
 type NomeConsulta = keyof typeof CONSULTAS_BUSCA;
 type Linha = Record<string, unknown>;
@@ -88,6 +97,40 @@ export function escaparLucene(pergunta: string): string {
     .map((t) => t.replace(ESPECIAIS, "\\$1"))
     .filter((t) => t !== "" && !RESERVADAS.has(t.toUpperCase()))
     .join(" ");
+}
+
+const LIGACOES = new Set(["de", "da", "do", "das", "dos", "e", "a", "o", "em"]);
+const COMPANHIA_NO_FIM = /\s+(?:do|da|de)\s+(?:Banco do Brasil(?: S\.?A\.?)?|BB|Banco)$/;
+const SO_COMPANHIA = new Set(["banco do brasil", "banco do brasil s.a.", "bb"]);
+const maiuscula = (c: string) => c !== c.toLowerCase() && c === c.toUpperCase();
+
+/**
+ * Os nomes próprios da pergunta (F11.4): sequências de 2+ palavras com inicial maiúscula, ligadas ou não por de/da/do/e,
+ * sem o nome da companhia ("Banco do Brasil", "BB", "… do Banco do Brasil"). "Selma Cristina Alves Siqueira",
+ * "Mendes Junior", "Diretor de Gestão de Riscos".
+ */
+export function nomesProprios(pergunta: string): string[] {
+  const toks = pergunta.match(/[\p{L}\p{N}_&.'-]+/gu) ?? [];
+  const brutos: string[] = [];
+  let atual: string[] = [];
+  const fecha = () => {
+    while (atual.length > 0 && LIGACOES.has(atual[atual.length - 1]!.toLowerCase())) atual.pop();
+    if (atual.filter((w) => !LIGACOES.has(w.toLowerCase())).length >= 2) brutos.push(atual.join(" "));
+    atual = [];
+  };
+  for (const t of toks) {
+    if (maiuscula(t[0]!)) atual.push(t);
+    else if (LIGACOES.has(t.toLowerCase()) && atual.length > 0) atual.push(t);
+    else fecha();
+  }
+  fecha();
+  const nomes: string[] = [];
+  for (const b of brutos) {
+    const n = b.replace(COMPANHIA_NO_FIM, "").trim();
+    if (SO_COMPANHIA.has(n.toLowerCase()) || n.split(/\s+/).length < 2 || nomes.includes(n)) continue;
+    nomes.push(n);
+  }
+  return nomes;
 }
 
 export type Ranking = [string, number][];
@@ -420,6 +463,27 @@ export async function buscarTabelas(grafo: GrafoLeitura, llm: LlmDeBusca, pergun
     }
     let cortadas = 0;
     const escolhidas = ordenadas.slice(0, limite);
+    // F11.4: as tabelas com os nomes próprios da pergunta, por frase exata (a 1ª de cada nome, depois a 2ª…), sem repetir
+    const porNome: Linha[][] = [];
+    for (const nome of nomesProprios(pergunta)) {
+      try {
+        porNome.push(await rodar(grafo, "tabelas_por_nome", { q: `"${nome.replace(ESPECIAIS, "\\$1")}"`, k: TABELAS_POR_NOME }));
+      } catch (e) {
+        saida.aviso = `busca por nome indisponível (índice table_ft): ${mensagemDe(e).slice(0, 120)}`;
+        break;
+      }
+    }
+    const vistas = new Set(escolhidas.map((l) => String(l["tabela"])));
+    let extras = 0;
+    for (let posicao = 0; posicao < TABELAS_POR_NOME && extras < MAX_TABELAS_POR_NOME; posicao++) {
+      for (const lista of porNome) {
+        const l = lista[posicao];
+        if (!l || vistas.has(String(l["tabela"])) || extras >= MAX_TABELAS_POR_NOME) continue;
+        vistas.add(String(l["tabela"]));
+        escolhidas.push(l);
+        extras += 1;
+      }
+    }
     saida.evidencias = escolhidas.map((l) => {
       const markdown = String(l["markdown"] ?? "");
       const cortada = markdown.length > LIMITE_MARKDOWN;
