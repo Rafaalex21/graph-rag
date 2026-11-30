@@ -386,13 +386,13 @@
 - [x] **F11.1** Medida da fase escrita e commitada antes de qualquer código
   - aceite: `eval/f11-medida-melhoria.md` commitado antes das tarefas F11.2 a F11.8
   - nota (30/11/2026): aberta por decisão do dono ("abre a f11, vamos tentar melhorar o resultado antes de entregar"). O diagnóstico da r2 está na medida: das 34 erradas, 20 são "não encontrei", e em 15 delas a página certa estava nas evidências, mas o redator só lia os primeiros 1.500 caracteres de cada uma
-- [~] **F11.2** Conjunto de teste cego `eval/golden_f11.csv`: 100 perguntas novas em páginas sorteadas (semente 11), fora de todo gabarito anterior
+- [x] **F11.2** Conjunto de teste cego `eval/golden_f11.csv`: 100 perguntas novas em páginas sorteadas (semente 11), fora de todo gabarito anterior
   - aceite: congelado num commit com o sha256 antes do primeiro conserto; validador sem erros; amostra de 20 enviada ao dono; nenhuma pergunta rodada no sistema antes da medida final
   - depende: F11.1
   - nota (30/11/2026): estado do conjunto:
     - 100 escritas e validadas (`erros: []`, 100 páginas distintas, 89 pulos com motivo), no commit `bed438a`.
-    - Amostra de 20 em `eval/f11-amostra-revisao.md`, esperando a revisão do dono.
-    - Falta congelar com o sha256 final.
+    - Amostra de 20 em `eval/f11-amostra-revisao.md`, aprovada pelo dono sem correções.
+    - Congelado com o sha256 `c758ba2f…5777` (conteúdo do git, LF), registrado na medida.
 - [ ] **F11.3** Evidência inteira para o redator: ele vê o trecho que responde, não só o começo de cada Pai
   - aceite: nas 15 da r2 com a página certa na evidência, o trecho do gabarito chega ao redator em ≥ 13 (era 2), e ≥ 9 delas passam a ter nota > 0
   - depende: F11.2

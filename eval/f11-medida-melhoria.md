@@ -108,7 +108,10 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
   - `f11-sorteio.json` = `f9144b9bdcb594829e8fb648d97b0b462ddaa047cdde3770941ba9379ba09202`.
   - Para conferir: `git show bed438a:eval/golden_f11.csv | sha256sum`. A cópia de trabalho no Windows tem CRLF e dá outro hash.
 - **Amostra para o dono** (semente 11): C006, C012, C013, C019, C024, C025, C039, C058, C060, C061, C066, C069, C072, C076, C077, C079, C081, C082, C089, C100. Está em `eval/f11-amostra-revisao.md`.
-- **Congelamento:** pendente da revisão da amostra. O que o dono corrigir entra antes do congelamento, e o sha256 final é anotado aqui no commit que congela. Nenhum conserto (F11.3 em diante) começa antes disso.
+- **Congelamento (30/11/2026):** o dono revisou a amostra e respondeu "aprovado", sem nenhuma correção.
+  - O conjunto fica congelado com os sha256 acima, iguais aos de `bed438a`, sem mudança desde a escrita.
+  - Daqui em diante, qualquer correção vira errata, e o relatório final mostra os dois números.
+  - Os consertos (F11.3 em diante) podem começar.
 
 ## Ressalvas já sabidas
 
