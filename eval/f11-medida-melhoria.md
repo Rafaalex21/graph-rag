@@ -163,6 +163,41 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
 - Mesmo índice, mesmo juiz e mesmos modelos. Uma execução.
 - Antes de rodar: o `npm run typecheck`, e a seleção em TypeScript conferida contra a simulação em Python nas 150. Os textos devem ser iguais, e a diferença fica registrada se houver.
 
+## F11.4: busca por nome próprio (pré-registro, 30/11/2026, madrugada)
+
+O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madrugada.
+
+**Diagnóstico, antes de qualquer código.**
+- Nas 5 falhas de busca da r2 (B002, B030, B035, B075 e B117), o trecho do gabarito está num nó **:Table**, não no texto de um Pai. A conferência foi feita no `chunks.json` e no `tabelas.json`:
+  - os currículos trazem nome, CPF e cargos em tabelas;
+  - a B030 depende da tabela do processo da Mendes Junior, na p. 160.
+- O nome da pessoa não aparece em nenhum Pai.
+- A busca de tabelas (`buscar_tabelas`) só usa o vetor das perguntas hipotéticas de cada tabela (`question_vec`). Não existe busca de texto exato nas tabelas.
+
+**O conserto.**
+- **Índice novo, sem reindexação.** O índice é `table_ft`: Lucene, analisador `brazilian`, sobre o `markdown` e a `description` de cada :Table. O Neo4j monta o índice em segundos, sobre os nós que já existem, sem LLM e sem tocar em nenhum outro índice. O `indexer.busca` cria o `table_ft` junto do `child_ft` (`criar_indice_texto`), para ele poder ser refeito.
+- **Busca de tabelas.** O `buscar_tabelas` passa a somar às 3 tabelas do vetor as tabelas achadas pelos nomes próprios da pergunta:
+  - **o que conta como nome:** sequências de 2 ou mais palavras com inicial maiúscula, que podem estar ligadas por de/da/do/das/dos/e. Sai o nome da companhia: "Banco do Brasil", "BB" e o final "do Banco do Brasil";
+  - **a busca:** cada nome vira uma busca por frase exata no `table_ft`, e entram as 3 primeiras tabelas de cada frase;
+  - **a ordem:** a 1ª de cada frase, depois a 2ª de cada, e assim por diante;
+  - **o limite:** no máximo **4** tabelas a mais, sem repetir as do vetor;
+  - **sem nome próprio**, nada muda. Se o índice não existir, a ferramenta segue só com o vetor e dá um aviso.
+- **Teste no banco, sem LLM.** Nas 5 falhas, as 3 primeiras tabelas da frase trazem a página do gabarito em todas:
+  - B002, p. 298, em 1º;
+  - B030, p. 160, em 1º;
+  - B035, p. 271, em 3º, pela frase "Diretor de Gestão de Riscos";
+  - B075, p. 237, em 2º;
+  - B117, p. 249, em 1º.
+- **De passagem:** a mesma busca acha a p. 283 e a p. 301 da B069, que a F11.3 não alcançava.
+
+**A rodada f11d4.**
+- Código: o candidato atual (`d562d2d`) mais este conserto. Recorte: B002 B030 B035 B075 B117, em `eval/f11d4-recorte.csv`, copiado de `golden_f105.csv` pelo `csv` do Python.
+- Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d4-a6 --golden eval/f11d4-recorte.csv`.
+- Julgar só a correção, para registro: `indexer.avaliar executar --degrau a6 --nome f11d4-a6 --golden ../eval/f11d4-recorte.csv --metricas correcao`.
+- **Aceite de desenvolvimento, o mesmo da seção de consertos:** a página do gabarito entra nas evidências em **≥ 4 das 5** (era 0). A conferência é mecânica: alguma evidência do `contexto` (o que o redator leu) tem a página do gabarito no rótulo de páginas.
+- A nota do juiz é registrada, mas não é aceite desta tarefa.
+- Roda depois do juiz da f11d3, porque o agente e o juiz não cabem juntos na GPU.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -170,6 +205,7 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
 | f11d1-a6 | 30/11/2026 | **feita**, aceite de desenvolvimento **não cumprido** (rodada 1 de 3) | Seção "F11.3" acima. Código `d90975c`. Paridade TS × simulação: 138/138 perguntas com textos idênticos. **Mecânica:** 11/15 pela régua, igual ao teto previsto (era 1), e 8/15 pela leitura das 40 letras (era 0). As 4 que faltam são as do teto. Corrige o "era 2" do diagnóstico: reproduzida pelo `eval/conferir_trecho.py`, a leitura das 40 letras na r2 dá 0, não 2. **Juiz (só a correção, Gemma 4, 0 falhas):** **8/15 com nota > 0** (era 0). Duas tiveram 1,0 (B052, B136), seis tiveram 0,5 (B005 B024 B056 B069 B090 B104) e sete tiveram 0. A meta era ≥ 9. Nenhum erro do sistema. **Latência:** p50 45,1 s, contra 45,2 s nas mesmas 15 da r2. **Leitura:** 14 das 15 fecharam como `incompleta` depois de 2 rodadas. O crítico (`critico.ts`) ainda lê até 8 evidências por subpergunta cortadas no começo (2.500 caracteres, descendo a 1.200, 600…). No estado `incompleta`, o redator recebe a ordem de dizer "Não encontrei nos trechos consultados". Por isso B046, B083, B090 e B104 dizem não encontrar, com o trecho no texto que o redator leu. |
 | f11d2-a6 | 30/11/2026 | **feita**: juiz **cumprido**, mecânico **não cumprido** (rodada 2 de 3) | Código `d562d2d`. **Mecânica:** 12/15 pela régua (a B082 entrou porque a busca extra do crítico trouxe a tabela da p. 397) e 8/15 pela leitura das 40 letras. **Juiz (só correção, 0 falhas, 0 erros do sistema):** **11/15 com nota > 0** (meta ≥ 9). Oito tiveram 1,0, três tiveram 0,5 e quatro tiveram 0. A média nas 15 foi 0,67 (f11d1 0,37, r2 0,00). A B136 caiu de 1,0 na f11d1 para 0: o crítico pediu mais busca e o redator disse não encontrar a tabela. **Estado:** 11 `suficiente` na 1ª rodada; na f11d1 eram 14 `incompleta` depois de 2 rodadas. **Latência:** p50 **28,9 s**, contra 45,1 s na f11d1 e 45,2 s na r2: a 2ª rodada deixou de ser necessária. A chamada do juiz pelo Bash falhou antes de começar (política de scripts do PowerShell). Não julgou nada e foi refeita pelo PowerShell, com o mesmo comando. **Decisão:** a F11.3 fica `[~]`, porque o aceite mecânico (≥ 13) não foi cumprido, e não há aceite pós-hoc. Não haverá rodada 3 do mesmo conserto: o que falta para 13 é busca de tabela (B066, B069) ou o limite da régua (B122), fora do alcance da janela. Pela regra das 3 rodadas, o conserto fica no candidato se não piorar nada, e a f11d3 confere isso. |
 | f11d3-a6 | 30/11 → 01/12/2026 | registrada antes de rodar | **Checagem de "não piorar"** do conserto 1 (código `d562d2d`, sem mudança) nas **150** de `golden_f105.csv`, um conjunto visto. Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d3-a6 --golden eval/golden_f105.csv`. Julgar só a correção: `indexer.avaliar executar --degrau a6 --nome f11d3-a6 --golden ../eval/golden_f105.csv --metricas correcao`. **Critério, escrito antes de rodar:** o conserto **não piora** se as duas valerem: <br>• a correção nas 150 fica ≥ 0,62 (a r2); <br>• das 70 certas da r2 (1,0), **no máximo 5** caem para 0, a mesma tolerância da F11.5. Entre a r1 e a r2, sem mudar nada, 20 das 150 mudaram de nota. <br>Se piorar, o conserto sai do candidato e a decisão é do dono. A latência é registrada (p50 contra os 45 s da r2) e serve de base para as F11.4 a F11.7. Roda de madrugada, com o PC sozinho. | **Mudança única:** o crítico passa a ler as evidências com a mesma janela do redator, num módulo comum (`api/src/agente/janela.ts`): <br>• até 8 por subpergunta, como antes; <br>• o mesmo limite para todas as evidências do bloco, o maior que cabe em **40.000** caracteres (antes 22.000, com a escada 2.500 → 150); <br>• palavras da pergunta principal mais as da subpergunta. <br>O redator e o seu texto do estado `incompleta` não mudam. Mesmo recorte de 15 (`eval/f11d1-recorte.csv`), mesmos comandos, com o nome `f11d2-a6`. Aceites os mesmos: mecânico ≥ 13, que continua inalcançável pelo teto de 11, e juiz ≥ 9 com nota > 0. A latência é registrada, porque o crítico roda até 2 vezes por pergunta e passa a ler mais. |
+| f11d4-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.4" acima. Recorte de 5, aceite ≥ 4/5 com a página do gabarito no `contexto`. |
 
 ## Ressalvas já sabidas
 
