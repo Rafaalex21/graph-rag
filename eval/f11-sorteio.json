@@ -52,14 +52,14 @@
    "n": 5,
    "categoria": "numerica",
    "paginas": [
-    261
+    89
    ]
   },
   {
    "n": 6,
    "categoria": "numerica",
    "paginas": [
-    311
+    55
    ]
   },
   {
@@ -73,7 +73,7 @@
    "n": 8,
    "categoria": "numerica",
    "paginas": [
-    247
+    325
    ]
   },
   {
@@ -131,7 +131,7 @@
    "n": 16,
    "categoria": "agregacao_filtro",
    "paginas": [
-    244
+    166
    ]
   },
   {
@@ -152,35 +152,35 @@
    "n": 19,
    "categoria": "numerica",
    "paginas": [
-    117
+    372
    ]
   },
   {
    "n": 20,
    "categoria": "numerica",
    "paginas": [
-    248
+    40
    ]
   },
   {
    "n": 21,
    "categoria": "numerica",
    "paginas": [
-    192
+    178
    ]
   },
   {
    "n": 22,
    "categoria": "numerica",
    "paginas": [
-    292
+    96
    ]
   },
   {
    "n": 23,
    "categoria": "agregacao_filtro",
    "paginas": [
-    260
+    190
    ]
   },
   {
@@ -201,14 +201,14 @@
    "n": 26,
    "categoria": "numerica",
    "paginas": [
-    305
+    303
    ]
   },
   {
    "n": 27,
    "categoria": "tematica_global",
    "paginas": [
-    252
+    24
    ]
   },
   {
@@ -244,7 +244,7 @@
    "n": 32,
    "categoria": "agregacao_filtro",
    "paginas": [
-    264
+    48
    ]
   },
   {
@@ -259,28 +259,28 @@
    "n": 34,
    "categoria": "numerica",
    "paginas": [
-    129
+    199
    ]
   },
   {
    "n": 35,
    "categoria": "agregacao_filtro",
    "paginas": [
-    379
+    83
    ]
   },
   {
    "n": 36,
    "categoria": "tematica_global",
    "paginas": [
-    107
+    11
    ]
   },
   {
    "n": 37,
    "categoria": "agregacao_filtro",
    "paginas": [
-    193
+    219
    ]
   },
   {
@@ -294,14 +294,14 @@
    "n": 39,
    "categoria": "numerica",
    "paginas": [
-    106
+    177
    ]
   },
   {
    "n": 40,
    "categoria": "agregacao_filtro",
    "paginas": [
-    242
+    356
    ]
   },
   {
@@ -322,7 +322,7 @@
    "n": 43,
    "categoria": "numerica",
    "paginas": [
-    276
+    152
    ]
   },
   {
@@ -336,7 +336,7 @@
    "n": 45,
    "categoria": "numerica",
    "paginas": [
-    251
+    47
    ]
   },
   {
@@ -357,7 +357,7 @@
    "n": 48,
    "categoria": "agregacao_filtro",
    "paginas": [
-    282
+    58
    ]
   },
   {
@@ -371,7 +371,7 @@
    "n": 50,
    "categoria": "agregacao_filtro",
    "paginas": [
-    172
+    49
    ]
   },
   {
@@ -385,21 +385,21 @@
    "n": 52,
    "categoria": "agregacao_filtro",
    "paginas": [
-    234
+    179
    ]
   },
   {
    "n": 53,
    "categoria": "numerica",
    "paginas": [
-    314
+    100
    ]
   },
   {
    "n": 54,
    "categoria": "numerica",
    "paginas": [
-    220
+    354
    ]
   },
   {
@@ -428,7 +428,7 @@
    "n": 58,
    "categoria": "numerica",
    "paginas": [
-    233
+    67
    ]
   },
   {
@@ -463,7 +463,7 @@
    "n": 63,
    "categoria": "agregacao_filtro",
    "paginas": [
-    246
+    71
    ]
   },
   {
@@ -507,14 +507,14 @@
    "n": 69,
    "categoria": "numerica",
    "paginas": [
-    300
+    384
    ]
   },
   {
    "n": 70,
    "categoria": "factual_textual",
    "paginas": [
-    262
+    416
    ]
   },
   {
@@ -535,14 +535,14 @@
    "n": 73,
    "categoria": "numerica",
    "paginas": [
-    279
+    216
    ]
   },
   {
    "n": 74,
    "categoria": "numerica",
    "paginas": [
-    265
+    391
    ]
   },
   {
@@ -584,7 +584,7 @@
    "n": 80,
    "categoria": "agregacao_filtro",
    "paginas": [
-    299
+    176
    ]
   },
   {
@@ -619,14 +619,14 @@
    "n": 85,
    "categoria": "numerica",
    "paginas": [
-    253
+    320
    ]
   },
   {
    "n": 86,
    "categoria": "numerica",
    "paginas": [
-    57
+    131
    ]
   },
   {
@@ -648,7 +648,7 @@
    "n": 89,
    "categoria": "tematica_global",
    "paginas": [
-    329
+    88
    ]
   },
   {
@@ -662,102 +662,726 @@
    "n": 91,
    "categoria": "tematica_global",
    "paginas": [
-    304
+    396
    ]
   },
   {
    "n": 92,
    "categoria": "agregacao_filtro",
    "paginas": [
-    130
+    334
    ]
   }
  ],
  "reserva": [
-  123,
-  55,
-  131,
   118,
   239,
   254,
-  89,
   293,
   211,
-  325,
-  166,
+  244,
+  248,
+  292,
+  117,
+  192,
   312,
   243,
-  372,
-  178,
-  40,
-  96,
+  260,
   285,
-  8,
+  252,
   240,
   281,
-  24,
-  48,
-  152,
-  121,
+  264,
+  276,
+  251,
+  282,
   263,
-  58,
-  257,
-  100,
-  71,
-  411,
-  216,
-  391,
-  176,
-  232,
-  190,
-  303,
+  234,
+  314,
+  246,
+  300,
+  279,
+  265,
+  299,
+  253,
+  8,
+  305,
+  129,
   259,
-  199,
+  379,
   273,
-  83,
-  11,
+  107,
+  193,
   284,
-  219,
-  177,
+  106,
+  242,
   289,
-  154,
+  121,
   267,
   235,
   274,
-  47,
-  179,
+  257,
+  154,
+  172,
+  220,
+  233,
   398,
-  49,
-  64,
-  67,
   294,
+  64,
+  411,
+  262,
   25,
-  126,
-  384,
-  416,
   256,
+  126,
   323,
   53,
-  356,
   297,
+  232,
+  57,
+  329,
+  269,
+  304,
+  130,
   86,
   120,
-  221,
-  269,
-  88,
-  396,
-  334,
-  354,
   277,
   288,
+  221,
   140,
   149,
-  320,
   287,
   421,
   275,
   307,
-  270
+  270,
+  261,
+  311,
+  123,
+  247
  ],
- "pulos": []
+ "pulos": [
+  {
+   "n": 5,
+   "categoria": "numerica",
+   "pulada": 261,
+   "nova": 123,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 6,
+   "categoria": "numerica",
+   "pulada": 311,
+   "nova": 55,
+   "motivo": "lista da formação acadêmica dos diretores: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 5,
+   "categoria": "numerica",
+   "pulada": 123,
+   "nova": 131,
+   "motivo": "fator de risco de reputação: lista de causas, sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "pulada": 247,
+   "nova": 118,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 5,
+   "categoria": "numerica",
+   "pulada": 131,
+   "nova": 239,
+   "motivo": "fator de risco de fornecedores: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "pulada": 118,
+   "nova": 254,
+   "motivo": "fator de risco cibernético e LGPD: só datas e números de lei, sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 5,
+   "categoria": "numerica",
+   "pulada": 239,
+   "nova": 89,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "pulada": 254,
+   "nova": 293,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "pulada": 293,
+   "nova": 211,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "pulada": 211,
+   "nova": 325,
+   "motivo": "competências do Conselho de Administração em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 16,
+   "categoria": "agregacao_filtro",
+   "pulada": 244,
+   "nova": 166,
+   "motivo": "currículo de administrador: sem conjunto para agregação (mesma regra da F10.4)"
+  },
+  {
+   "n": 20,
+   "categoria": "numerica",
+   "pulada": 248,
+   "nova": 312,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 22,
+   "categoria": "numerica",
+   "pulada": 292,
+   "nova": 243,
+   "motivo": "currículo de administrador: sem quantidade para pergunta numérica (mesma regra da F10.4)"
+  },
+  {
+   "n": 19,
+   "categoria": "numerica",
+   "pulada": 117,
+   "nova": 372,
+   "motivo": "introdução dos fatores de risco em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 21,
+   "categoria": "numerica",
+   "pulada": 192,
+   "nova": 178,
+   "motivo": "linhas de defesa e controles internos em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 20,
+   "categoria": "numerica",
+   "pulada": 312,
+   "nova": 40,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 22,
+   "categoria": "numerica",
+   "pulada": 243,
+   "nova": 96,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 23,
+   "categoria": "agregacao_filtro",
+   "pulada": 260,
+   "nova": 285,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 23,
+   "categoria": "agregacao_filtro",
+   "pulada": 285,
+   "nova": 8,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 27,
+   "categoria": "tematica_global",
+   "pulada": 252,
+   "nova": 240,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 27,
+   "categoria": "tematica_global",
+   "pulada": 240,
+   "nova": 281,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 27,
+   "categoria": "tematica_global",
+   "pulada": 281,
+   "nova": 24,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 32,
+   "categoria": "agregacao_filtro",
+   "pulada": 264,
+   "nova": 48,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 43,
+   "categoria": "numerica",
+   "pulada": 276,
+   "nova": 152,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "pulada": 251,
+   "nova": 121,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 48,
+   "categoria": "agregacao_filtro",
+   "pulada": 282,
+   "nova": 263,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 48,
+   "categoria": "agregacao_filtro",
+   "pulada": 263,
+   "nova": 58,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 52,
+   "categoria": "agregacao_filtro",
+   "pulada": 234,
+   "nova": 257,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 53,
+   "categoria": "numerica",
+   "pulada": 314,
+   "nova": 100,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 63,
+   "categoria": "agregacao_filtro",
+   "pulada": 246,
+   "nova": 71,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 69,
+   "categoria": "numerica",
+   "pulada": 300,
+   "nova": 411,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 73,
+   "categoria": "numerica",
+   "pulada": 279,
+   "nova": 216,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 74,
+   "categoria": "numerica",
+   "pulada": 265,
+   "nova": 391,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 80,
+   "categoria": "agregacao_filtro",
+   "pulada": 299,
+   "nova": 176,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 253,
+   "nova": 232,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 23,
+   "categoria": "agregacao_filtro",
+   "pulada": 8,
+   "nova": 190,
+   "motivo": "página curta (815 caracteres) com um só número: sem conjunto para agregação"
+  },
+  {
+   "n": 26,
+   "categoria": "numerica",
+   "pulada": 305,
+   "nova": 303,
+   "motivo": "vínculos de administradores com pessoas relacionadas: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 34,
+   "categoria": "numerica",
+   "pulada": 129,
+   "nova": 259,
+   "motivo": "fatores de risco de controladas e aquisições em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 34,
+   "categoria": "numerica",
+   "pulada": 259,
+   "nova": 199,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 35,
+   "categoria": "agregacao_filtro",
+   "pulada": 379,
+   "nova": 273,
+   "motivo": "página curta (618 caracteres) com um só número: sem conjunto para agregação"
+  },
+  {
+   "n": 35,
+   "categoria": "agregacao_filtro",
+   "pulada": 273,
+   "nova": 83,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 36,
+   "categoria": "tematica_global",
+   "pulada": 107,
+   "nova": 11,
+   "motivo": "página curta (418 caracteres), só \"Não há\": sem tema"
+  },
+  {
+   "n": 37,
+   "categoria": "agregacao_filtro",
+   "pulada": 193,
+   "nova": 284,
+   "motivo": "relatório do auditor sem deficiências: sem conjunto para agregação"
+  },
+  {
+   "n": 37,
+   "categoria": "agregacao_filtro",
+   "pulada": 284,
+   "nova": 219,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 39,
+   "categoria": "numerica",
+   "pulada": 106,
+   "nova": 177,
+   "motivo": "itens fora do balanço: só \"Não há\" e números de notas, sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 242,
+   "nova": 289,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 289,
+   "nova": 154,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "pulada": 121,
+   "nova": 267,
+   "motivo": "fatores de risco de tecnologia e pandemia em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "pulada": 267,
+   "nova": 235,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "pulada": 235,
+   "nova": 274,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "pulada": 274,
+   "nova": 47,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 52,
+   "categoria": "agregacao_filtro",
+   "pulada": 257,
+   "nova": 179,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 154,
+   "nova": 398,
+   "motivo": "direitos de titulares de ADS em texto: sem conjunto para agregação"
+  },
+  {
+   "n": 50,
+   "categoria": "agregacao_filtro",
+   "pulada": 172,
+   "nova": 49,
+   "motivo": "lista de riscos relevantes atravessa as páginas 171 a 173: o conjunto não fica inteiro na página"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 220,
+   "nova": 64,
+   "motivo": "sem quantidade própria: o 'ao menos 1' depende de critério da página anterior e as três categorias do RSAC já estão na pergunta da página 177"
+  },
+  {
+   "n": 58,
+   "categoria": "numerica",
+   "pulada": 233,
+   "nova": 67,
+   "motivo": "página curta (781 caracteres) sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 398,
+   "nova": 294,
+   "motivo": "uma só transação com parte relacionada: sem conjunto para agregação"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 294,
+   "nova": 25,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 64,
+   "nova": 126,
+   "motivo": "ações de temas materiais com prazos em data: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 69,
+   "categoria": "numerica",
+   "pulada": 411,
+   "nova": 384,
+   "motivo": "listagem de títulos no exterior com datas e \"Não se aplica\": sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 70,
+   "categoria": "factual_textual",
+   "pulada": 262,
+   "nova": 416,
+   "motivo": "fim de currículo sem o nome do administrador: a pergunta dependeria da página anterior"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 25,
+   "nova": 256,
+   "motivo": "lista de atribuições do CMN começa na página 24 e a do Bacen continua na 26: o conjunto não fica inteiro na página"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 256,
+   "nova": 323,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 126,
+   "nova": 53,
+   "motivo": "fatores de risco de marcas e fundos governamentais em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "pulada": 323,
+   "nova": 356,
+   "motivo": "política de remuneração do Conselho de Administração em texto: sem conjunto para agregação"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 53,
+   "nova": 297,
+   "motivo": "histórico legal do Cadastro Positivo e da proteção de dados: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 297,
+   "nova": 86,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 232,
+   "nova": 120,
+   "motivo": "responsabilidades do Cosem em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 57,
+   "nova": 221,
+   "motivo": "texto regulatório de câmbio e do questionário RSAC: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 89,
+   "categoria": "tematica_global",
+   "pulada": 329,
+   "nova": 269,
+   "motivo": "prática de remuneração de comitê (Corem), mesma matéria das factuais do Cotei e do Cosem: a página não sustenta um tema próprio"
+  },
+  {
+   "n": 89,
+   "categoria": "tematica_global",
+   "pulada": 269,
+   "nova": 88,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 91,
+   "categoria": "tematica_global",
+   "pulada": 304,
+   "nova": 396,
+   "motivo": "lista de vínculos de administradores com controladas: sem tema"
+  },
+  {
+   "n": 92,
+   "categoria": "agregacao_filtro",
+   "pulada": 130,
+   "nova": 334,
+   "motivo": "lista de riscos de aquisições começa na página 129: o conjunto não fica inteiro na página"
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "pulada": 86,
+   "nova": 354,
+   "motivo": "tabela de grau de subordinação sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 120,
+   "nova": 277,
+   "motivo": "ratings soberanos e efeito de rebaixamento em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 277,
+   "nova": 288,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 288,
+   "nova": 140,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 221,
+   "nova": 149,
+   "motivo": "comitês que avaliam temas do clima em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "pulada": 140,
+   "nova": 320,
+   "motivo": "fatores de risco de câmbio e liquidez em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 149,
+   "nova": 287,
+   "motivo": "fatores de risco de capital das controladas no exterior em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 287,
+   "nova": 421,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 421,
+   "nova": 275,
+   "motivo": "declaração do Diretor Presidente (518 caracteres): sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 275,
+   "nova": 307,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 307,
+   "nova": 270,
+   "motivo": "vínculos de administradores com pessoas relacionadas: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 270,
+   "nova": 261,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 261,
+   "nova": 311,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 311,
+   "nova": 123,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 123,
+   "nova": 247,
+   "motivo": "fatores de risco de previdência e reputação em texto: sem quantidade para pergunta numérica"
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "pulada": 247,
+   "nova": 131,
+   "motivo": "currículo de administrador: só serve a factual ou multi-hop (mesma regra da F10.4)"
+  }
+ ]
 }

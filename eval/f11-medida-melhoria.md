@@ -81,6 +81,32 @@ O índice, o juiz (Gemma 4 26B-A4B) e a regra de rodada inválida (mais de 5% de
 - **Se o aceite não for cumprido:** a F11 fica `[~]`, o resultado é publicado como está, a `v1.0.1` continua sendo a versão do projeto, e o próximo passo é do dono. Não há aceite pós-hoc.
 - **Relatório:** `eval/resultados/f11-melhoria.md`, gerado por comando (`indexer.f11 relatorio`), sem LLM. Traz o geral, as categorias, as diferenças pareadas, a latência e as perguntas com erro.
 
+## Escrita do conjunto de teste (F11.2, 30/11/2026)
+
+- `eval/golden_f11.csv` tem 100 linhas, nas cotas da tabela acima. Cada pergunta sorteada traz em `observacao` o número da atribuição (`sorteio n=N`) em `eval/f11-sorteio.json`. As 8 fora do escopo foram escritas sem sorteio.
+- `eval/validar_golden.py --novas` passou com `erros: []`, e a evidência de todas as 100 foi conferida no PDF. São 100 páginas distintas, nenhuma de outro conjunto.
+- Uma conferência mecânica confirma que a categoria e as páginas de cada linha batem com a sua atribuição no sorteio.
+- **Pulos: 89**, todos com motivo em `f11-sorteio.json`:
+  - Currículos: 29 numéricas, 16 agregações, 4 temáticas e 1 factual. A factual era o fim de um currículo sem o nome do administrador.
+  - Página sem quantidade, sem conjunto ou sem tema: 27 numéricas, 9 agregações e 3 temáticas. Os casos mais comuns são fatores de risco em texto, páginas curtas e listas que atravessam páginas.
+  - A reserva continua com 84 páginas: a página pulada volta para o fim da fila.
+- **Regra mecânica acrescentada durante a escrita (registrada aqui).** Nas categorias que não são factual nem multi-hop, a página nova é pulada automaticamente enquanto tiver marca de currículo: "CPF/Número do Passaporte", "Graduação:" ou "Funções Exercidas". É a regra da F10.4 ("currículo só serve a factual ou multi-hop") aplicada por código, para a escolha não depender de mim.
+- Rotas esperadas:
+
+| Rota | Perguntas |
+|---|---:|
+| buscar_trechos | 46 |
+| panorama | 17 |
+| buscar_tabelas | 12 |
+| entidade | 9 |
+| varias | 8 |
+| nenhuma | 8 |
+
+- 24 das 100 estão no recorte.
+- sha256 da versão escrita: `golden_f11.csv` = `e637749143aacf47b99a7394aaac11d2df2eb3c2f0e844e4f8cc8fad8683cfee`; `f11-sorteio.json` = `7a53ab54a1d18a7157fcef5411099193bee9a17fdd7e6cadf82200649bd07e7c`.
+- **Amostra para o dono** (semente 11): C006, C012, C013, C019, C024, C025, C039, C058, C060, C061, C066, C069, C072, C076, C077, C079, C081, C082, C089, C100. Está em `eval/f11-amostra-revisao.md`.
+- **Congelamento:** pendente da revisão da amostra. O que o dono corrigir entra antes do congelamento, e o sha256 final é anotado aqui no commit que congela. Nenhum conserto (F11.3 em diante) começa antes disso.
+
 ## Ressalvas já sabidas
 
 - O gabarito do conjunto de teste também é escrito por mim (Claude), e eu já conheço os pontos fracos do sistema. O sorteio tira a escolha das páginas, não a do texto da pergunta. A revisão da amostra pelo dono é a checagem possível.
