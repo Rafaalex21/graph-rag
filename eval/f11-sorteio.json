@@ -1,0 +1,763 @@
+{
+ "semente": 11,
+ "cotas": {
+  "factual_textual": 25,
+  "numerica": 25,
+  "agregacao_filtro": 17,
+  "tematica_global": 17,
+  "multi_hop": 8,
+  "fora_do_escopo": 8
+ },
+ "regra_minima": ">= 400 caracteres de texto ou ao menos uma tabela",
+ "conjuntos_excluidos": [
+  "golden",
+  "golden_novas",
+  "golden_agregacao",
+  "golden_entidades",
+  "golden_f105"
+ ],
+ "candidatas": 384,
+ "usadas_excluidas": 200,
+ "universo": 184,
+ "atribuicoes": [
+  {
+   "n": 1,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    102
+   ]
+  },
+  {
+   "n": 2,
+   "categoria": "factual_textual",
+   "paginas": [
+    183
+   ]
+  },
+  {
+   "n": 3,
+   "categoria": "tematica_global",
+   "paginas": [
+    119
+   ]
+  },
+  {
+   "n": 4,
+   "categoria": "tematica_global",
+   "paginas": [
+    111
+   ]
+  },
+  {
+   "n": 5,
+   "categoria": "numerica",
+   "paginas": [
+    261
+   ]
+  },
+  {
+   "n": 6,
+   "categoria": "numerica",
+   "paginas": [
+    311
+   ]
+  },
+  {
+   "n": 7,
+   "categoria": "tematica_global",
+   "paginas": [
+    198
+   ]
+  },
+  {
+   "n": 8,
+   "categoria": "numerica",
+   "paginas": [
+    247
+   ]
+  },
+  {
+   "n": 9,
+   "categoria": "tematica_global",
+   "paginas": [
+    371
+   ]
+  },
+  {
+   "n": 10,
+   "categoria": "multi_hop",
+   "paginas": [
+    417,
+    134
+   ]
+  },
+  {
+   "n": 11,
+   "categoria": "factual_textual",
+   "paginas": [
+    189
+   ]
+  },
+  {
+   "n": 12,
+   "categoria": "multi_hop",
+   "paginas": [
+    236,
+    381
+   ]
+  },
+  {
+   "n": 13,
+   "categoria": "tematica_global",
+   "paginas": [
+    383
+   ]
+  },
+  {
+   "n": 14,
+   "categoria": "factual_textual",
+   "paginas": [
+    241
+   ]
+  },
+  {
+   "n": 15,
+   "categoria": "factual_textual",
+   "paginas": [
+    336
+   ]
+  },
+  {
+   "n": 16,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    244
+   ]
+  },
+  {
+   "n": 17,
+   "categoria": "factual_textual",
+   "paginas": [
+    161
+   ]
+  },
+  {
+   "n": 18,
+   "categoria": "tematica_global",
+   "paginas": [
+    373
+   ]
+  },
+  {
+   "n": 19,
+   "categoria": "numerica",
+   "paginas": [
+    117
+   ]
+  },
+  {
+   "n": 20,
+   "categoria": "numerica",
+   "paginas": [
+    248
+   ]
+  },
+  {
+   "n": 21,
+   "categoria": "numerica",
+   "paginas": [
+    192
+   ]
+  },
+  {
+   "n": 22,
+   "categoria": "numerica",
+   "paginas": [
+    292
+   ]
+  },
+  {
+   "n": 23,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    260
+   ]
+  },
+  {
+   "n": 24,
+   "categoria": "factual_textual",
+   "paginas": [
+    250
+   ]
+  },
+  {
+   "n": 25,
+   "categoria": "factual_textual",
+   "paginas": [
+    82
+   ]
+  },
+  {
+   "n": 26,
+   "categoria": "numerica",
+   "paginas": [
+    305
+   ]
+  },
+  {
+   "n": 27,
+   "categoria": "tematica_global",
+   "paginas": [
+    252
+   ]
+  },
+  {
+   "n": 28,
+   "categoria": "factual_textual",
+   "paginas": [
+    353
+   ]
+  },
+  {
+   "n": 29,
+   "categoria": "factual_textual",
+   "paginas": [
+    132
+   ]
+  },
+  {
+   "n": 30,
+   "categoria": "factual_textual",
+   "paginas": [
+    268
+   ]
+  },
+  {
+   "n": 31,
+   "categoria": "multi_hop",
+   "paginas": [
+    223,
+    80
+   ]
+  },
+  {
+   "n": 32,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    264
+   ]
+  },
+  {
+   "n": 33,
+   "categoria": "multi_hop",
+   "paginas": [
+    386,
+    173
+   ]
+  },
+  {
+   "n": 34,
+   "categoria": "numerica",
+   "paginas": [
+    129
+   ]
+  },
+  {
+   "n": 35,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    379
+   ]
+  },
+  {
+   "n": 36,
+   "categoria": "tematica_global",
+   "paginas": [
+    107
+   ]
+  },
+  {
+   "n": 37,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    193
+   ]
+  },
+  {
+   "n": 38,
+   "categoria": "factual_textual",
+   "paginas": [
+    278
+   ]
+  },
+  {
+   "n": 39,
+   "categoria": "numerica",
+   "paginas": [
+    106
+   ]
+  },
+  {
+   "n": 40,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    242
+   ]
+  },
+  {
+   "n": 41,
+   "categoria": "factual_textual",
+   "paginas": [
+    133
+   ]
+  },
+  {
+   "n": 42,
+   "categoria": "tematica_global",
+   "paginas": [
+    197
+   ]
+  },
+  {
+   "n": 43,
+   "categoria": "numerica",
+   "paginas": [
+    276
+   ]
+  },
+  {
+   "n": 44,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    321
+   ]
+  },
+  {
+   "n": 45,
+   "categoria": "numerica",
+   "paginas": [
+    251
+   ]
+  },
+  {
+   "n": 46,
+   "categoria": "tematica_global",
+   "paginas": [
+    335
+   ]
+  },
+  {
+   "n": 47,
+   "categoria": "factual_textual",
+   "paginas": [
+    280
+   ]
+  },
+  {
+   "n": 48,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    282
+   ]
+  },
+  {
+   "n": 49,
+   "categoria": "tematica_global",
+   "paginas": [
+    191
+   ]
+  },
+  {
+   "n": 50,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    172
+   ]
+  },
+  {
+   "n": 51,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    29
+   ]
+  },
+  {
+   "n": 52,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    234
+   ]
+  },
+  {
+   "n": 53,
+   "categoria": "numerica",
+   "paginas": [
+    314
+   ]
+  },
+  {
+   "n": 54,
+   "categoria": "numerica",
+   "paginas": [
+    220
+   ]
+  },
+  {
+   "n": 55,
+   "categoria": "multi_hop",
+   "paginas": [
+    296,
+    255
+   ]
+  },
+  {
+   "n": 56,
+   "categoria": "tematica_global",
+   "paginas": [
+    228
+   ]
+  },
+  {
+   "n": 57,
+   "categoria": "factual_textual",
+   "paginas": [
+    218
+   ]
+  },
+  {
+   "n": 58,
+   "categoria": "numerica",
+   "paginas": [
+    233
+   ]
+  },
+  {
+   "n": 59,
+   "categoria": "tematica_global",
+   "paginas": [
+    174
+   ]
+  },
+  {
+   "n": 60,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    419
+   ]
+  },
+  {
+   "n": 61,
+   "categoria": "numerica",
+   "paginas": [
+    75
+   ]
+  },
+  {
+   "n": 62,
+   "categoria": "factual_textual",
+   "paginas": [
+    34
+   ]
+  },
+  {
+   "n": 63,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    246
+   ]
+  },
+  {
+   "n": 64,
+   "categoria": "factual_textual",
+   "paginas": [
+    380
+   ]
+  },
+  {
+   "n": 65,
+   "categoria": "multi_hop",
+   "paginas": [
+    378,
+    272
+   ]
+  },
+  {
+   "n": 66,
+   "categoria": "numerica",
+   "paginas": [
+    390
+   ]
+  },
+  {
+   "n": 67,
+   "categoria": "multi_hop",
+   "paginas": [
+    122,
+    258
+   ]
+  },
+  {
+   "n": 68,
+   "categoria": "factual_textual",
+   "paginas": [
+    316
+   ]
+  },
+  {
+   "n": 69,
+   "categoria": "numerica",
+   "paginas": [
+    300
+   ]
+  },
+  {
+   "n": 70,
+   "categoria": "factual_textual",
+   "paginas": [
+    262
+   ]
+  },
+  {
+   "n": 71,
+   "categoria": "factual_textual",
+   "paginas": [
+    266
+   ]
+  },
+  {
+   "n": 72,
+   "categoria": "tematica_global",
+   "paginas": [
+    62
+   ]
+  },
+  {
+   "n": 73,
+   "categoria": "numerica",
+   "paginas": [
+    279
+   ]
+  },
+  {
+   "n": 74,
+   "categoria": "numerica",
+   "paginas": [
+    265
+   ]
+  },
+  {
+   "n": 75,
+   "categoria": "factual_textual",
+   "paginas": [
+    330
+   ]
+  },
+  {
+   "n": 76,
+   "categoria": "factual_textual",
+   "paginas": [
+    238
+   ]
+  },
+  {
+   "n": 77,
+   "categoria": "factual_textual",
+   "paginas": [
+    331
+   ]
+  },
+  {
+   "n": 78,
+   "categoria": "numerica",
+   "paginas": [
+    175
+   ]
+  },
+  {
+   "n": 79,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    382
+   ]
+  },
+  {
+   "n": 80,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    299
+   ]
+  },
+  {
+   "n": 81,
+   "categoria": "numerica",
+   "paginas": [
+    85
+   ]
+  },
+  {
+   "n": 82,
+   "categoria": "factual_textual",
+   "paginas": [
+    180
+   ]
+  },
+  {
+   "n": 83,
+   "categoria": "factual_textual",
+   "paginas": [
+    308
+   ]
+  },
+  {
+   "n": 84,
+   "categoria": "numerica",
+   "paginas": [
+    414
+   ]
+  },
+  {
+   "n": 85,
+   "categoria": "numerica",
+   "paginas": [
+    253
+   ]
+  },
+  {
+   "n": 86,
+   "categoria": "numerica",
+   "paginas": [
+    57
+   ]
+  },
+  {
+   "n": 87,
+   "categoria": "factual_textual",
+   "paginas": [
+    313
+   ]
+  },
+  {
+   "n": 88,
+   "categoria": "multi_hop",
+   "paginas": [
+    109,
+    286
+   ]
+  },
+  {
+   "n": 89,
+   "categoria": "tematica_global",
+   "paginas": [
+    329
+   ]
+  },
+  {
+   "n": 90,
+   "categoria": "tematica_global",
+   "paginas": [
+    162
+   ]
+  },
+  {
+   "n": 91,
+   "categoria": "tematica_global",
+   "paginas": [
+    304
+   ]
+  },
+  {
+   "n": 92,
+   "categoria": "agregacao_filtro",
+   "paginas": [
+    130
+   ]
+  }
+ ],
+ "reserva": [
+  123,
+  55,
+  131,
+  118,
+  239,
+  254,
+  89,
+  293,
+  211,
+  325,
+  166,
+  312,
+  243,
+  372,
+  178,
+  40,
+  96,
+  285,
+  8,
+  240,
+  281,
+  24,
+  48,
+  152,
+  121,
+  263,
+  58,
+  257,
+  100,
+  71,
+  411,
+  216,
+  391,
+  176,
+  232,
+  190,
+  303,
+  259,
+  199,
+  273,
+  83,
+  11,
+  284,
+  219,
+  177,
+  289,
+  154,
+  267,
+  235,
+  274,
+  47,
+  179,
+  398,
+  49,
+  64,
+  67,
+  294,
+  25,
+  126,
+  384,
+  416,
+  256,
+  323,
+  53,
+  356,
+  297,
+  86,
+  120,
+  221,
+  269,
+  88,
+  396,
+  334,
+  354,
+  277,
+  288,
+  140,
+  149,
+  320,
+  287,
+  421,
+  275,
+  307,
+  270
+ ],
+ "pulos": []
+}
