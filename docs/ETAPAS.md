@@ -393,9 +393,13 @@
     - 100 escritas e validadas (`erros: []`, 100 páginas distintas, 89 pulos com motivo), no commit `bed438a`.
     - Amostra de 20 em `eval/f11-amostra-revisao.md`, aprovada pelo dono sem correções.
     - Congelado com o sha256 `c758ba2f…5777` (conteúdo do git, LF), registrado na medida.
-- [~] **F11.3** Evidência inteira para o redator: ele vê o trecho que responde, não só o começo de cada Pai
+- [x] **F11.3** Evidência inteira para o redator: ele vê o trecho que responde, não só o começo de cada Pai
   - aceite: nas 15 da r2 com a página certa na evidência, o trecho do gabarito chega ao redator em ≥ 13 (era 2), e ≥ 9 delas passam a ter nota > 0
   - depende: F11.2
+  - **fechamento (01/12/2026, decisão do dono):** fechada pela regra das rodadas, com o aceite **não cumprido**.
+    - O juiz passou (11/15); o critério mecânico ficou em 12/15, abaixo da meta de 13. O teto deste conserto era conhecido antes de rodar.
+    - O conserto fica no candidato porque não piorou nada: a correção nas 150 foi de 0,62 para 0,713 na f11d3.
+    - Não é aceite pós-hoc: a regra de "sai ou fica se não piorar nada" foi escrita antes das rodadas.
   - nota (30/11/2026): `api/src/agente/janela.ts`, usado pelo redator e pelo crítico. O limite é igual para todas as evidências, 40.000 caracteres no total, e de cada evidência longa vai o trecho com mais palavras da pergunta, não o começo.
     - **Rodada 2 (f11d2):** juiz **11/15** com nota > 0 (era 0), **cumprido**. Mecânico **12/15**, **não cumprido**.
     - **Rodada 1 (f11d1, só o redator):** 11/15 e 8/15.
@@ -408,9 +412,12 @@
   - nota (30/11–01/12/2026): o índice de texto `table_ft` (Neo4j, analisador `brazilian`) acha a tabela pelo nome próprio da pergunta.
     - **Cumprido na rodada 1 (f11d4):** a página do gabarito entrou nas evidências em **5/5**. O juiz deu nota > 0 em 2/5.
     - Rodadas 2 e 3 (f11d4b e f11d4c) trazem as tabelas irmãs da mesma página, porque o currículo fica partido em várias tabelas. Na f11d4b, o trecho do gabarito chegou ao redator em 4/5, com o juiz igual. A f11d4c juntou tudo numa evidência só e deu o mesmo resultado (4/5; juiz igual): o redator não liga o nome às linhas das tabelas irmãs. Esse é um limite que fica registrado.
-- [~] **F11.5** Crítico parte por parte: pergunta com várias partes só sai com cada parte respondida ou declarada ausente
+- [x] **F11.5** Crítico parte por parte: pergunta com várias partes só sai com cada parte respondida ou declarada ausente
   - aceite: das 46 parciais da r2, ≥ 15 viram 1,0, e no máximo 5 das 70 certas caem
   - depende: F11.3
+  - **fechamento (01/12/2026, decisão do dono):** fechada pela regra das 3 rodadas, com o aceite **não cumprido**.
+    - Nas três rodadas, as parciais subiram (13, 25 e 27), mas caíram mais certas que o limite de 5 (6, 8 e 9).
+    - A revisão fica no candidato pela condição de "não piorar nada" registrada antes da rodada 3: correção de 0,787 e nenhuma categoria pior que a f11d5.
   - nota (01/12/2026): o diagnóstico mostrou que o defeito está no **redator**, não no crítico. A maioria das parciais omite um detalhe que está nas evidências. O conserto foi para o redator e o aceite ficou o mesmo.
     - **Rodada 1 (f11d5):** regra 5 nova e `MAX_TOKENS` 1.000. 13/46 viram 1,0 e 6/70 caem: **não cumprido**. A correção nas 150 ficou em 0,737 (f11d3: 0,713), e o multi-hop caiu de 0,71 para 0,42.
     - **Rodada 2 (f11d5b):** revisão de completude (2ª passada do redator) e `MAX_TOKENS` 1.500. 25/46 viram 1,0, mas 8/70 caem: **não cumprido**. A correção nas 150 foi a 0,767 e o multi-hop voltou a 0,63. p50 de 37,6 s.
@@ -418,7 +425,7 @@
     - **Decisão pela regra registrada antes de rodar:** a revisão sai, ou fica se a correção for ≥ 0,737 e nenhuma categoria cair mais de 0,05 contra a f11d5. As duas condições valem, e **a revisão fica no candidato**.
     - O aceite da tarefa não foi cumprido nas 3 rodadas e fica assim, sem aceite pós-hoc. O conserto entra na F11.8 pela regra das 3 rodadas.
     - Duas das quedas para 0 (B059 e B106) vêm das contas da F11.6, não da revisão.
-    - **Fechar como `[x]` com o aceite não cumprido, ou deixar `[~]`:** decisão do dono.
+    - O dono decidiu fechar como `[x]` com o aceite não cumprido escrito (01/12, ~16:00).
 - [x] **F11.6** Contas e contagens por código: o modelo lista itens e valores com a evidência, e o código conta e soma
   - aceite: correção da agregação nas 25 da bateria de 150 de 0,36 para ≥ 0,55
   - depende: F11.3
@@ -439,6 +446,12 @@
 - [ ] **F11.8** Medida final no conjunto cego: A6 v1.1 × A6 v1.0.1 (e o A3) nas 100, mais o A6 v1.1 nas 60 e nas 24
   - aceite: ganho de correção ≥ +0,05 com o IC pareado inteiro acima de zero; fora do escopo ≥ 7 de 8; nas 60 e nas 24, no máximo 0,05 abaixo da v1; latência p50 ≤ 1,5 × a da v1.0.1; relatório `eval/resultados/f11-melhoria.md` gerado por comando
   - depende: F11.3, F11.4, F11.5, F11.6, F11.7
+  - preparação (01/12/2026): as dependências estão fechadas.
+    - Pronto para rodar: o relatório `indexer.f11 relatorio`, testado com notas sintéticas, e o script `infra/rodar-f11.ps1`, que roda as 5 execuções em sequência e confere antes o sha256 do conjunto congelado e o worktree da tag.
+    - Como cada execução roda está registrado em `eval/f11-medida-melhoria.md`, seção "F11.8: preparação". Juiz só na correção.
+    - Tempo estimado: ~5 h 15.
+    - **Risco registrado antes de rodar:** a latência. Nas 150, a p50 foi a 1,67 × a da v1.0.1, e o limite é 1,5 ×.
+    - Roda com o "vai" do dono.
 - [ ] **F11.9** Congelar a v1.1: tag `v1.1.0`, README com os números, ADR
   - aceite: aceite da F11.8 cumprido; números no README, quaisquer que sejam
   - nota (30/11/2026, pergunta do dono): conferir o vídeo didático da arquitetura (`data/video/arquitetura/narracao_completa.txt`) contra o que a v1.1 mudar. Ele narra "doze ferramentas", "no máximo duas rodadas" e os números da escada da v1 (A6 0,87). O que ficar desatualizado é regravado, ou o vídeo ganha um aviso de que mostra a v1.0

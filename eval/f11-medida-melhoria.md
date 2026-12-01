@@ -350,6 +350,46 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
   - se as contas da F11.6 ficarem, a f11d5c mede as duas mudanças juntas contra a r2;
   - o juiz muda de nota sozinho: 20 das 150 mudaram entre a r1 e a r2, e 3 de 41 respostas iguais mudaram entre a f11d3 e a f11d5. O limite de 5 quedas fica como está.
 
+## F11.8: preparação da medida final (registro, 01/12/2026, ~16:30, antes de rodar)
+
+**Pedido do dono:** "pode marcar as duas como [x] e preparar a F11.8". As tarefas F11.3 a F11.7 estão fechadas. A medida roda quando o dono der o "vai".
+
+**O candidato v1.1.** O código do agente é o de `3bf9343`, a última mudança em `api/src`. O commit desta preparação só acrescenta registro, o relatório (`indexer.f11 relatorio`) e o script (`infra/rodar-f11.ps1`).
+- O candidato inclui as janelas da F11.3, a busca por nome próprio da F11.4, a revisão da F11.5 (versão da rodada 3), as contas da F11.6 e a regra do roteador da F11.7.
+- O hash do commit em que a medida rodar é anotado na tabela abaixo antes de rodar, e o script também o grava no log.
+
+**Como cada execução roda, decidido agora:**
+- **A6 v1.1** (`f11-a6`, `f11-a6-60`, `f11-a6-24`): `npm run avaliar:ablacao -- --degrau a6`, nesta cópia, no commit do candidato.
+- **A6 v1.0.1** (`f11-a6-base`): o mesmo comando, no worktree `../graphrag-v101`, que está limpo na tag `v1.0.1` (`4275294`).
+  - O CSV congelado é copiado para lá antes de gerar.
+  - As respostas voltam para `data/avaliacao/f11-a6-base/`, e o juiz roda aqui.
+- **A3 v1.0.1** (`f11-a3`): `indexer.avaliar executar --degrau a3`, nesta cópia. Desde a tag, o Python da busca só ganhou a criação do índice `table_ft` (F11.4), que o A3 não usa: `git diff v1.0.1 HEAD -- indexer/src/indexer/busca.py`.
+- **Juiz:** o de sempre (Gemma 4 26B-A4B), **só a correção** (`--metricas correcao`), como em todas as rodadas da F11. O aceite só usa a correção. Recall de contexto e fidelidade ficam fora, o que poupa cerca de 3 h de juiz.
+- **"Recusa" no critério 2:** é a nota 1,0 do juiz numa pergunta fora do escopo, porque o gabarito dela é a recusa.
+- **Ordem:** A6 v1.1 no teste, A6 v1.0.1 no teste, A3, A6 v1.1 nas 60 e nas 24, e o relatório. A base roda logo depois do candidato, na mesma máquina, para a latência ser comparável. Programas que atrapalham ficam fechados (SignalRGB, Steam, Discord, wallpaper, OpenVPN, AMDChat).
+- **Conferências que o script faz e que param tudo se falharem:**
+  - o `golden_f11.csv` do commit `bed438a` tem o sha256 congelado (`c758ba2f…`);
+  - a cópia de trabalho não mudou desde lá;
+  - o worktree está limpo na tag.
+  - Feitas agora, à mão, as três passaram. O conteúdo do conjunto não foi lido.
+- **Relatório:** `uv run python -m indexer.f11 relatorio`, sem LLM. Foi testado antes com notas sintéticas fora do repositório: um caso cumprido, um com execução inválida (2 de 24 com erro) e um com latência acima do limite. Os três saem como deveriam. O bootstrap usa 10.000 reamostragens e a semente 11.
+- **Tempo estimado:** cerca de 3 h 30 de geração e 1 h 45 de juiz, umas 5 h 15 no total.
+
+**Risco registrado antes de rodar.** O critério 4 (p50 do v1.1 ≤ 1,5 × a do v1.0.1) deve ser o mais difícil.
+- Nas 150, a p50 foi de 25,4 s na r2 para 42,3 s na f11d5c, ou 1,67 ×.
+- A revisão da F11.5 e as contas da F11.6 são chamadas a mais ao modelo.
+- Se o critério falhar, vale a regra da medida: a F11 fica `[~]`, o resultado é publicado como está, e o próximo passo é do dono. Não há aceite pós-hoc nem troca de critério depois de ver o número.
+
+**Execuções da medida final** (todas registradas antes de rodar; comando único: `.\infra\rodar-f11.ps1`):
+
+| Execução | Código | Conjunto | Situação |
+|---|---|---|---|
+| `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar; espera o "vai" do dono |
+| `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | registrada antes de rodar |
+| `f11-a3` | `v1.0.1` (busca do Python igual à da tag) | teste (100) | registrada antes de rodar |
+| `f11-a6-60` | candidato v1.1 | as 60 (`golden.csv`) | registrada antes de rodar |
+| `f11-a6-24` | candidato v1.1 | as 24 (`golden_novas.csv`) | registrada antes de rodar |
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
