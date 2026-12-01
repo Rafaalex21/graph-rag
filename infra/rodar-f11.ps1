@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   F11.8 (eval/f11-medida-melhoria.md, "A medida final"): as 5 execuções em sequência e o relatório.
   Serviços no ar antes: .\infra\up.ps1 (Neo4j e llama-swap). Log em data\avaliacao\f11-rodadas.log.
