@@ -8,7 +8,7 @@ Quis responder a uma pergunta prática: dá para montar um GraphRAG de verdade (
 
 O documento escolhido foi o Formulário de Referência 2026 do Banco do Brasil (versão 7, 423 páginas, protocolado na CVM). É um bom teste porque mistura prosa regulatória, centenas de tabelas financeiras e muita entidade (órgãos, pessoas, controladas). Perguntas como "qual o percentual do capital da União?" exigem a página certa, e perguntas como "some as remunerações da diretoria nos três exercícios" exigem mais do que um trecho.
 
-A resposta curta: **dá, e o ganho existe, mas não veio de onde eu esperava.** O grafo sozinho empatou com a busca vetorial. O salto veio do ciclo do agente, e o maior ganho veio de um conserto banal: parar de cortar a evidência antes de o modelo lê-la.
+A resposta curta: **dá, e o ganho existe, mas não veio de onde eu esperava.** O grafo sozinho empatou com a busca vetorial. O salto veio do ciclo do agente, e o maior ganho veio de um conserto banal: parar de cortar a evidência antes de o modelo lê-la. Numa última fase, medida num conjunto cego, a correção subiu de 0,67 para 0,82. Só que a resposta ficou 57% mais lenta, acima do limite que eu tinha fixado, e por isso a versão congelada continua sendo a anterior.
 
 ## A máquina e o orçamento de memória
 
@@ -260,6 +260,7 @@ Foram cinco gravações. As duas primeiras falharam pelo mesmo motivo, e ele vir
 - **Medir o que o modelo lê antes de medir o que a busca acha.** Teria economizado duas fases inteiras de camadas de recuperação que empataram.
 - **Começar pela escada de ablações**, não terminar com ela. Saber cedo que A1 ≈ A5 teria mudado onde gastei tempo.
 - **Tratar o desktop como parte do orçamento de VRAM e de RAM.** O ambiente do usuário é um componente do sistema: 4 GB de VRAM de navegador e um processo de RGB vazando memória derrubaram mais rodadas do que qualquer bug do código.
+- **Tratar um risco de latência visto no desenvolvimento antes da medida final.** As rodadas de desenvolvimento já mostravam a p50 em 1,67 × nas 150, e eu registrei o risco, mas fui para a medida final sem atacá-lo. O resultado foi o previsto: ganho de qualidade e aceite perdido pela latência.
 - **O grafo vale mais como explicação do que como nota.** O Rastro mostra o Cypher, as entidades e a página, e isso deixa a resposta auditável, coisa que a busca vetorial pura não oferece. Na correção, porém, o grafo sozinho não se pagou neste documento.
 
 ## Reproduzir
@@ -272,4 +273,4 @@ Código, ADRs e medidas: este repositório. A escada e as 60/24 perguntas foram 
 - *Conferir com o dono o tom da seção "Onde não chegou" e se as ressalvas sobre o golden ficam no corpo ou em nota.*
 - *Trechos do documento: só os curtos, com fonte citada (ADR-009).*
 - *A seção da F11 foi escrita com a v1.0.1 ainda congelada. Se o dono decidir aceitar o custo de latência e marcar `v1.1.0`, a seção e a introdução mudam.*
-- *A introdução ainda não cita a F11. Decidir com o dono se o "maior ganho" da abertura passa a citar a F11.*
+- *A introdução passou a citar a F11 numa frase (revisão de 01/12, noite). Conferir com o dono.*

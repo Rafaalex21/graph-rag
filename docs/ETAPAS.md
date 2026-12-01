@@ -462,9 +462,17 @@
   - aceite: aceite da F11.8 cumprido; números no README, quaisquer que sejam
   - nota (30/11/2026, pergunta do dono): conferir o vídeo didático da arquitetura (`data/video/arquitetura/narracao_completa.txt`) contra o que a v1.1 mudar. Ele narra "doze ferramentas", "no máximo duas rodadas" e os números da escada da v1 (A6 0,87). O que ficar desatualizado é regravado, ou o vídeo ganha um aviso de que mostra a v1.0
   - depende: F11.8
+  - situação (01/12/2026, noite): **não roda.** O aceite da F11.8 não foi cumprido, e pela regra fixada antes a `v1.0.1` continua congelada; sem tag `v1.1.0` (ADR-086).
+    - Feito o que não depende da tag:
+      - ADR-086 com o resultado;
+      - os números da F11 nos dois READMEs, publicados como estão;
+      - a conferência do vídeo: o catálogo segue com 12 ferramentas, `MAX_RODADAS` segue 2 e os números narrados são os da v1, então nada a regravar enquanto a `v1.0.1` for a versão.
+    - Verificação do `main` (candidato): `npx playwright test --project=interface` **236/236**; `npm run smoke` contra a API recompilada no `main` **1/1** (34,5 s).
+    - Se o dono decidir aceitar o custo de latência (decisão nova, não aceite), a tag e a narração voltam a esta tarefa.
 - [~] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
   - aceite: rascunho revisado
   - nota (30/11/2026): era a F10.4; passou para o fim da F11 por decisão do dono, para sair com os números finais
+  - revisão (01/12/2026, noite): o artigo inteiro foi relido. Entraram uma frase da F11 na introdução e a lição da latência em "O que eu faria diferente". O aceite ("rascunho revisado") é a revisão do dono e continua em aberto.
   - andamento (01/12/2026, noite): seção nova "Uma última volta: a F11, com conjunto cego", com os números da F11.8 publicados como estão (aceite não cumprido pela latência; `v1.0.1` segue congelada), mais a linha em "Onde não chegou" e o comando de reprodução. Falta a revisão do dono.
   - andamento (30/11/2026): rascunho completo em `docs/artigo-graphrag-local.md`, com a F10.1 a F10.3 e as duas rodadas da bateria de 150 (r1 × r2, o bug do reranker e a variação entre execuções). Falta a F11 e a revisão do dono, que é o aceite
   - depende: F11.8

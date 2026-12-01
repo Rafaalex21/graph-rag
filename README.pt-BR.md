@@ -49,6 +49,26 @@ Para fechar o projeto, 150 perguntas novas, escritas sobre páginas sorteadas (s
 - **A r1 achou um bug.** O reranker dava HTTP 500 ("Context size has been exceeded") em algumas perguntas: 2 erros no A3 e 18 linhas de 500 engolidas pelo agente no A6. A causa eram 4 slots dividindo um contexto só de 4.096 tokens. O conserto ([ADR-085](docs/adr/ADR-085-conserto-do-reranker.md), tag `v1.0.1`) não mexeu no índice, e a r2 rodou sem nenhum erro e sem nenhum 500.
 - **Entre as rodadas, os números empatam** (diferença < 0,05), menos o acerto numérico do A6, que perdeu 3 de 49 perguntas. Com o mesmo índice e juiz, 9 perguntas mudaram de nota no A3 e 20 no A6: é a variação entre execuções, e uma só rodada não a separa do efeito do conserto. A r1 fica publicada como foi medida; a referência é a r2.
 
+### F11: o candidato v1.1 num conjunto cego
+
+Uma última fase (F11) tentou subir a correção do A6 antes de encerrar. O aceite foi fixado antes de qualquer conserto ([medida](eval/f11-medida-melhoria.md)):
+- ganho de pelo menos +0,05 sobre a `v1.0.1`, com o IC pareado inteiro acima de zero;
+- pelo menos 7 de 8 perguntas fora do escopo recusadas;
+- no máximo 0,05 abaixo da v1 nas 60 e nas 24;
+- **latência p50 de no máximo 1,5 × a da `v1.0.1`**.
+
+O conjunto de teste tem 100 perguntas novas em páginas sorteadas (`eval/golden_f11.csv`). Ele foi congelado pelo sha256 antes do primeiro conserto e rodou uma vez só, no fim.
+
+| Execução | Correção | Página citada | Acerto numérico | Latência p50 / p95 |
+|---|---:|---:|---:|---:|
+| A3 `v1.0.1` | 0,46 (0,37 a 0,55) | 0,50 | 0,55 | 6,1 / 16,6 s |
+| A6 `v1.0.1` | 0,67 (0,59 a 0,74) | 0,86 | 0,83 | 24,2 / 47,6 s |
+| A6 v1.1 (candidato, `main`) | **0,82** (0,76 a 0,89) | **0,93** | **0,93** | 38,0 / 111,7 s |
+
+- **O ganho de qualidade é real:** +0,155 de correção pareada (IC 0,085 a 0,230). Subiram 30 perguntas, caíram 6 e 64 ficaram iguais. Todas as categorias melhoraram, e a agregação foi de 0,76 para 0,94. O candidato fez 0,925 nas 60, 0,833 nas 24 e 8 de 8 fora do escopo.
+- **O aceite não foi cumprido, só pela latência:** a p50 foi 1,57 × a da `v1.0.1`, e o limite era 1,5 ×. O tempo a mais vem da revisão de completude e das contas por código, que são chamadas a mais ao modelo de 35B.
+- Pela regra fixada antes, **a `v1.0.1` continua sendo a versão congelada** e não há tag `v1.1.0`. O `main` traz o código do candidato. Os detalhes estão no [relatório](eval/resultados/f11-melhoria.md) e no [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
+
 ### Metas da v1 (ARQUITETURA §1.3)
 
 | Meta | Resultado |
@@ -244,7 +264,7 @@ Com o Neo4j e o llama-swap no ar e o instalador rodado com `-ComOpcionais -ComHi
 .\infra\rodar-f95.ps1 -Fase tabela     # regera eval\resultados\v1.md
 ```
 
-A bateria de 150 roda com `.\infra\rodar-f105.ps1 -Rodada r2` (~9 h 30 nesta máquina, retomável: pula as perguntas já respondidas e julgadas) e termina gerando `eval\resultados\f105r2-bateria.md`. Os degraus A0 a A3 e o A6 têm os comandos em [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) e em [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Toda medida deste projeto foi escrita e commitada **antes** de rodar, com a regra de aceite, e toda execução fica contada, inclusive as que falharam.
+A bateria de 150 roda com `.\infra\rodar-f105.ps1 -Rodada r2` (~9 h 30 nesta máquina, retomável: pula as perguntas já respondidas e julgadas) e termina gerando `eval\resultados\f105r2-bateria.md`. As execuções da F11 saem de `.\infra\rodar-f11.ps1` (~5 h). Ele confere o sha256 do conjunto de teste congelado, roda a base `v1.0.1` num worktree da tag (que precisa de uma cópia do `.env`) e termina com `eval\resultados\f11-melhoria.md`. Os degraus A0 a A3 e o A6 têm os comandos em [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) e em [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Toda medida deste projeto foi escrita e commitada **antes** de rodar, com a regra de aceite, e toda execução fica contada, inclusive as que falharam.
 
 ## Onde está o quê
 

@@ -51,6 +51,26 @@ To close the project, 150 new questions were written about randomly drawn pages 
 - **r1 found a bug.** The reranker returned HTTP 500 ("Context size has been exceeded") on some questions: 2 errors in A3 and 18 swallowed 500 lines in A6. The cause was 4 slots sharing a single 4,096-token context. The fix ([ADR-085](docs/adr/ADR-085-conserto-do-reranker.md), tag `v1.0.1`) did not touch the index, and r2 ran with no errors and no 500s.
 - **Between rounds, the numbers tie** (difference < 0.05), except A6's numeric accuracy, which lost 3 of 49 questions. With the same index and judge, 9 questions changed score in A3 and 20 in A6: that is run-to-run variation, and a single round cannot separate it from the effect of the fix. r1 stays published as measured; r2 is the reference.
 
+### F11: the v1.1 candidate on a blind set
+
+A last phase (F11) tried to raise A6 correctness before closing. The acceptance rule was fixed before any fix ([measurement plan](eval/f11-medida-melhoria.md)):
+- a gain of at least +0.05 over `v1.0.1`, with the paired CI entirely above zero;
+- at least 7 of 8 out-of-scope questions refused;
+- no more than 0.05 below v1 on the 60 and the 24;
+- **p50 latency at most 1.5× that of `v1.0.1`**.
+
+The test set is 100 new questions on randomly drawn pages (`eval/golden_f11.csv`). It was frozen with a sha256 before the first fix and run only once, at the end.
+
+| Run | Correctness | Page cited | Numeric accuracy | Latency p50 / p95 |
+|---|---:|---:|---:|---:|
+| A3 `v1.0.1` | 0.46 (0.37 to 0.55) | 0.50 | 0.55 | 6.1 / 16.6 s |
+| A6 `v1.0.1` | 0.67 (0.59 to 0.74) | 0.86 | 0.83 | 24.2 / 47.6 s |
+| A6 v1.1 (candidate, `main`) | **0.82** (0.76 to 0.89) | **0.93** | **0.93** | 38.0 / 111.7 s |
+
+- **The quality gain is real:** +0.155 in paired correctness (CI 0.085 to 0.230). 30 questions went up, 6 went down and 64 stayed the same. Every category improved, and aggregation went from 0.76 to 0.94. The candidate scored 0.925 on the 60, 0.833 on the 24 and 8 of 8 out of scope.
+- **The acceptance rule was not met, on latency alone:** p50 was 1.57× that of `v1.0.1`, against a limit of 1.5×. The extra time comes from the completeness review and the code-computed counts, which are extra calls to the 35B model.
+- By the rule fixed beforehand, **`v1.0.1` remains the frozen version** and there is no `v1.1.0` tag. The `main` branch carries the candidate code. Details are in [the report](eval/resultados/f11-melhoria.md) and [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
+
 ### v1 targets (ARQUITETURA §1.3)
 
 | Target | Result |
@@ -246,7 +266,7 @@ With Neo4j and llama-swap running and the installer run with `-ComOpcionais -Com
 .\infra\rodar-f95.ps1 -Fase tabela     # regenerates eval\resultados\v1.md
 ```
 
-The 150-question battery runs with `.\infra\rodar-f105.ps1 -Rodada r2` (~9 h 30 on this machine, resumable: it skips questions already answered and judged) and ends by generating `eval\resultados\f105r2-bateria.md`. Steps A0 to A3 and A6 have their commands in [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) and [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Every measurement in this project was written and committed **before** running, with its acceptance rule, and every run is counted, including the ones that failed.
+The 150-question battery runs with `.\infra\rodar-f105.ps1 -Rodada r2` (~9 h 30 on this machine, resumable: it skips questions already answered and judged) and ends by generating `eval\resultados\f105r2-bateria.md`. The F11 runs come from `.\infra\rodar-f11.ps1` (~5 h). It checks the sha256 of the frozen test set, runs the `v1.0.1` baseline in a worktree of the tag (which needs a copy of `.env`), and ends with `eval\resultados\f11-melhoria.md`. Steps A0 to A3 and A6 have their commands in [`eval/f91-medida-ablacao.md`](eval/f91-medida-ablacao.md) and [`eval/f94-medida-correcao.md`](eval/f94-medida-correcao.md). Every measurement in this project was written and committed **before** running, with its acceptance rule, and every run is counted, including the ones that failed.
 
 ## Where things are
 
