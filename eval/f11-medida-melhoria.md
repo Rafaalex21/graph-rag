@@ -384,11 +384,45 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 
 | Execução | Código | Conjunto | Situação |
 |---|---|---|---|
-| `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar. "Vai" do dono em 01/12 (~16:45): "pode fazer o push dos commits locais e seguir pra próxima etapa". Código do agente `3bf9343`; o script roda no commit deste registro e grava o hash no log |
-| `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | **1ª execução inválida** (01/12 17:36, saída 1 em 1 s, 0 respostas): o worktree não tinha o `.env` (fora do git), então o cliente do Neo4j ficou sem senha. Nenhuma resposta gerada, nada julgado. Conserto só de ambiente: `.env` copiado para `../graphrag-v101` às 18:22 (o worktree segue limpo na tag; o `.env` é ignorado). **2ª execução** registrada aqui antes de rodar: `.\infraodar-f11.ps1` de novo depois que a 1ª passada terminar; o script pula o que já tem juízo completo, então só roda esta e refaz o relatório |
-| `f11-a3` | `v1.0.1` (busca do Python igual à da tag) | teste (100) | registrada antes de rodar |
-| `f11-a6-60` | candidato v1.1 | as 60 (`golden.csv`) | registrada antes de rodar |
-| `f11-a6-24` | candidato v1.1 | as 24 (`golden_novas.csv`) | registrada antes de rodar |
+| `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar. "Vai" do dono em 01/12 (~16:45): "pode fazer o push dos commits locais e seguir pra próxima etapa". Código do agente `3bf9343`; o script roda no commit deste registro e grava o hash no log. **feita** (01/12): gerar 15:59–17:14, julgar até 17:36. 0 erros do sistema, 0 falhas do juiz. Correção 0,825; p50 38,0 s, p95 111,7 s |
+| `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | **1ª execução inválida** (01/12 17:36, saída 1 em 1 s, 0 respostas): o worktree não tinha o `.env` (fora do git), então o cliente do Neo4j ficou sem senha. Nenhuma resposta gerada, nada julgado. Conserto só de ambiente: `.env` copiado para `../graphrag-v101` às 18:22 (o worktree segue limpo na tag; o `.env` é ignorado). **2ª execução** registrada aqui antes de rodar: `.\infra\rodar-f11.ps1` de novo depois que a 1ª passada terminar; o script pula o que já tem juízo completo, então só roda esta e refaz o relatório. **2ª execução feita**: candidato no log `1cae317`, base `4275294`; gerar 19:12–19:59, julgar até 20:19. 0 erros do sistema, 0 falhas do juiz. Correção 0,67; p50 24,2 s, p95 47,6 s |
+| `f11-a3` | `v1.0.1` (busca do Python igual à da tag) | teste (100) | **feita** (01/12): 17:36–18:06, gerar e julgar. 0 erros, 0 falhas do juiz. Correção 0,46; p50 6,1 s |
+| `f11-a6-60` | candidato v1.1 | as 60 (`golden.csv`) | **feita** (01/12): gerar 18:06–18:43, julgar até 18:54. 0 erros, 0 falhas do juiz. Correção 0,925 |
+| `f11-a6-24` | candidato v1.1 | as 24 (`golden_novas.csv`) | **feita** (01/12): gerar 18:54–19:08, julgar até 19:12. 0 erros, 0 falhas do juiz. Correção 0,833 |
+
+## F11.8: resultado (01/12/2026, 20:19)
+
+Relatório gerado por comando: `eval/resultados/f11-melhoria.md`. Execuções contadas: 6. São as 5 da tabela acima mais a 1ª da `f11-a6-base`, que foi inválida (worktree sem `.env`, 0 respostas). Nenhuma pergunta teve erro do sistema ou falha do juiz.
+
+**Aceite: NÃO CUMPRIDO**, só pela latência, que era o risco registrado antes de rodar:
+
+| Critério | Medido | Vale? |
+|---|---|---|
+| Ganho de correção ≥ +0,05, IC pareado inteiro acima de zero | +0,155 (IC 0,085 a 0,230) | sim |
+| Fora do escopo ≥ 7 de 8 | 8 de 8 | sim |
+| As 60 ≥ 0,82 | 0,925 | sim |
+| As 24 ≥ 0,72 | 0,833 | sim |
+| p50 do v1.1 ≤ 1,5 × a do v1.0.1 | 38,0 s × 24,2 s = **1,57 ×** (limite 36,4 s) | **não** |
+
+- **Correção no teste:** v1.1 0,82 (IC 0,76 a 0,89); v1.0.1 0,67 (IC 0,59 a 0,74); A3 0,46. A meta de 0,75, que não é aceite, foi passada.
+- **Por pergunta (v1.1 contra v1.0.1):** 30 sobem, 6 caem e 64 ficam iguais. As que caem são C050 (de 1,0 para 0) e C013, C043, C064, C075 e C091 (de 1,0 para 0,5).
+- **Por categoria (v1.0.1 → v1.1):**
+  - factual 0,44 → 0,66;
+  - numérica 0,74 → 0,88;
+  - agregação 0,76 → 0,94;
+  - temática 0,76 → 0,85;
+  - multi-hop 0,44 → 0,69;
+  - fora do escopo 1,00 → 1,00.
+- **Mecânicas no teste (v1.1 × v1.0.1):** página citada 0,93 × 0,86; acerto numérico 0,93 × 0,83.
+- **Latência:**
+  - v1.1: p50 38,0 s, p95 111,7 s;
+  - v1.0.1: p50 24,2 s, p95 47,6 s.
+  - O custo vem da revisão (F11.5) e das contas (F11.6), que são chamadas a mais ao modelo, como previsto.
+
+**O que vale pela regra da medida:** a F11 fica `[~]` e o resultado é publicado como está. Não há aceite pós-hoc nem troca do limite de latência depois de ver o número. A F11.9 (tag `v1.1.0`) depende deste aceite e **não roda**. O próximo passo é do dono. Os caminhos possíveis ficam só anotados, sem decisão:
+- aceitar o custo de latência, o que é uma decisão nova do dono e não um aceite desta medida;
+- uma rodada nova, registrada antes, para cortar latência (por exemplo, revisão só quando o crítico marca `incompleta`), medida num conjunto que não seja este;
+- manter a v1.0.1 como versão congelada.
 
 ## Tabela de execuções (desenvolvimento)
 
