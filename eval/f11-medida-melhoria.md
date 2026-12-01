@@ -385,7 +385,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | Execução | Código | Conjunto | Situação |
 |---|---|---|---|
 | `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar. "Vai" do dono em 01/12 (~16:45): "pode fazer o push dos commits locais e seguir pra próxima etapa". Código do agente `3bf9343`; o script roda no commit deste registro e grava o hash no log |
-| `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | registrada antes de rodar |
+| `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | **1ª execução inválida** (01/12 17:36, saída 1 em 1 s, 0 respostas): o worktree não tinha o `.env` (fora do git), então o cliente do Neo4j ficou sem senha. Nenhuma resposta gerada, nada julgado. Conserto só de ambiente: `.env` copiado para `../graphrag-v101` às 18:22 (o worktree segue limpo na tag; o `.env` é ignorado). **2ª execução** registrada aqui antes de rodar: `.\infraodar-f11.ps1` de novo depois que a 1ª passada terminar; o script pula o que já tem juízo completo, então só roda esta e refaz o relatório |
 | `f11-a3` | `v1.0.1` (busca do Python igual à da tag) | teste (100) | registrada antes de rodar |
 | `f11-a6-60` | candidato v1.1 | as 60 (`golden.csv`) | registrada antes de rodar |
 | `f11-a6-24` | candidato v1.1 | as 24 (`golden_novas.csv`) | registrada antes de rodar |
