@@ -8,7 +8,7 @@ Quis responder a uma pergunta prática: dá para montar um GraphRAG de verdade (
 
 O documento escolhido foi o Formulário de Referência 2026 do Banco do Brasil (versão 7, 423 páginas, protocolado na CVM). É um bom teste porque mistura prosa regulatória, centenas de tabelas financeiras e muita entidade (órgãos, pessoas, controladas). Perguntas como "qual o percentual do capital da União?" exigem a página certa, e perguntas como "some as remunerações da diretoria nos três exercícios" exigem mais do que um trecho.
 
-A resposta curta: **dá, e o ganho existe, mas não veio de onde eu esperava.** O grafo sozinho empatou com a busca vetorial. O salto veio do ciclo do agente, e o maior ganho veio de um conserto banal: parar de cortar a evidência antes de o modelo lê-la. Numa última fase, medida num conjunto cego, a correção subiu de 0,67 para 0,82. Só que a resposta ficou 57% mais lenta, acima do limite que eu tinha fixado, e por isso a versão congelada continua sendo a anterior.
+A resposta curta: **dá, e o ganho existe, mas não veio de onde eu esperava.** O grafo sozinho empatou com a busca vetorial. O salto veio do ciclo do agente, e o maior ganho veio de um conserto banal: parar de cortar a evidência antes de o modelo lê-la. Numa última fase, medida num conjunto cego, a correção subiu de 0,67 para 0,82. Só que a resposta ficou 57% mais lenta, acima do limite que eu tinha fixado. O aceite falhou, e a troca de versão virou uma decisão explícita: a de que a precisão vale a espera.
 
 ## A máquina e o orçamento de memória
 
@@ -209,7 +209,7 @@ O resultado no conjunto cego ([`eval/resultados/f11-melhoria.md`](../eval/result
 
 Por pergunta, 30 subiram, 6 caíram e 64 ficaram iguais. Nas 60, o candidato fez 0,925 e, nas 24, 0,833, sem regressão. O fora do escopo foi 8 de 8.
 
-**E o aceite não foi cumprido.** A latência p50 foi 38,0 s, contra 24,2 s: **1,57 ×**, para um limite de 1,5 ×. O custo vem de dois consertos, a revisão e as contas, que são chamadas a mais a um modelo de 35B. Esse era o risco escrito no registro antes de rodar, com o número das 150 (1,67 ×). A regra é a mesma do resto do projeto: sem aceite pós-hoc e sem mudar o limite depois de ver o resultado. Por isso a **`v1.0.1` continua sendo a versão congelada**. A v1.1 fica como candidata, e aceitar o custo de latência é uma decisão nova, que precisa ser registrada como tal.
+**E o aceite não foi cumprido.** A latência p50 foi 38,0 s, contra 24,2 s: **1,57 ×**, para um limite de 1,5 ×. O custo vem de dois consertos, a revisão e as contas, que são chamadas a mais a um modelo de 35B. Esse era o risco escrito no registro antes de rodar, com o número das 150 (1,67 ×). A regra é a mesma do resto do projeto: sem aceite pós-hoc e sem mudar o limite depois de ver o resultado. Pela regra, a `v1.0.1` continuaria sendo a versão. Depois de ver o resultado, a decisão foi aceitar o custo: a correção subiu, e a espera maior é aceitável para este uso. A decisão está registrada como decisão nova, não como aceite da medida ([ADR-086](adr/ADR-086-resultado-da-f11.md)), e a versão passou a ser a **`v1.1.0`**.
 
 Duas leituras:
 - **O ganho de qualidade é o maior do projeto num conjunto cego:** +0,155, com o intervalo inteiro acima de zero. A agregação, que invertia na bateria de 150 (A6 abaixo do A3), passou a 0,94.
@@ -265,12 +265,11 @@ Foram cinco gravações. As duas primeiras falharam pelo mesmo motivo, e ele vir
 
 ## Reproduzir
 
-Código, ADRs e medidas: este repositório. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`), e `uv run python -m indexer.f11 relatorio` para a F11 (as execuções saem de `infra/rodar-f11.ps1`).
+Código, ADRs e medidas: este repositório. A versão atual é a `v1.1.0`. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`), e `uv run python -m indexer.f11 relatorio` para a F11 (as execuções saem de `infra/rodar-f11.ps1`).
 
 ---
 
 *Notas para a revisão (apagar antes de publicar):*
 - *Conferir com o dono o tom da seção "Onde não chegou" e se as ressalvas sobre o golden ficam no corpo ou em nota.*
 - *Trechos do documento: só os curtos, com fonte citada (ADR-009).*
-- *A seção da F11 foi escrita com a v1.0.1 ainda congelada. Se o dono decidir aceitar o custo de latência e marcar `v1.1.0`, a seção e a introdução mudam.*
 - *A introdução passou a citar a F11 numa frase (revisão de 01/12, noite). Conferir com o dono.*

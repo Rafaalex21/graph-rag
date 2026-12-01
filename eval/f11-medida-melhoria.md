@@ -424,6 +424,10 @@ Relatório gerado por comando: `eval/resultados/f11-melhoria.md`. Execuções co
 - uma rodada nova, registrada antes, para cortar latência (por exemplo, revisão só quando o crítico marca `incompleta`), medida num conjunto que não seja este;
 - manter a v1.0.1 como versão congelada.
 
+**Decisão do dono, depois do resultado (01/12/2026, ~21:00):** "tudo bem a latência maior se a precisão aumentou".
+- Fica registrada como decisão nova, e não como aceite: o critério de latência segue não cumprido e não foi reescrito.
+- A v1.1 vira a versão (`v1.1.0`). Ver ADR-086.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |

@@ -1,6 +1,6 @@
-# ADR-086 · Resultado da F11: o candidato v1.1 ganha +0,155 de correção no conjunto cego, mas o aceite falha pela latência, e a `v1.0.1` continua congelada
+# ADR-086 · Resultado da F11: o candidato v1.1 ganha +0,155 de correção no conjunto cego, o aceite falha pela latência, e o dono decide aceitar o custo (`v1.1.0`)
 
-- **Estado:** aceita (01/12/2026). É o registro do resultado e da consequência que a medida fixou antes de rodar (`eval/f11-medida-melhoria.md`); não é decisão nova.
+- **Estado:** aceita (01/12/2026). Registra o resultado da medida (`eval/f11-medida-melhoria.md`) e, separada dele, a decisão nova do dono sobre a latência.
 - **Data:** 2026-12-01
 - **Tarefa(s):** F11.8, F11.9
 
@@ -44,13 +44,22 @@ Execuções contadas: 6. A 1ª da `f11-a6-base` foi inválida (worktree sem `.en
 
 ## Consequência
 
-1. **A `v1.0.1` continua sendo a versão congelada.** A F11.9 (tag `v1.1.0`) tem como aceite "aceite da F11.8 cumprido" e não roda. Marcar a v1.1 depois de ver o número seria aceite pós-hoc.
+1. **Pela regra, a `v1.0.1` continuaria sendo a versão congelada.** A F11.9 (tag `v1.1.0`) tinha como aceite "aceite da F11.8 cumprido". Marcar a v1.1 por conta própria seria aceite pós-hoc. A troca só aconteceu pela decisão do dono, registrada abaixo.
 2. O código do `main` é o candidato v1.1. A tag `v1.0.1` aponta para a versão de referência, e o README publica os dois resultados.
 3. **O custo de latência vem de dois consertos**, a revisão (F11.5) e as contas (F11.6), que são chamadas a mais ao modelo de 35B. Era o risco escrito antes de rodar, com 1,67 × nas 150.
-4. Ficam abertos, para o dono, sem decisão neste ADR:
+4. Ficavam abertos para o dono os caminhos abaixo. Ele escolheu o primeiro, como está na seção seguinte:
    - aceitar o custo, como decisão nova e registrada como tal;
    - uma rodada nova, pré-registrada, para cortar latência, por exemplo revisão só quando o crítico marca `incompleta`, medida num conjunto que não seja o `golden_f11.csv`;
    - encerrar com a `v1.0.1`.
+
+## Decisão do dono (01/12/2026, ~21:00, depois de ver o resultado)
+
+Nas palavras do dono: "tudo bem a latência maior se a precisão aumentou".
+
+- É uma **decisão nova**, tomada depois de ver o número, e fica registrada como tal. **Não** é aceite da F11.8, que segue com o aceite não cumprido. O limite de 1,5 × não foi reescrito.
+- Consequência: a v1.1 vira a versão, com a tag `v1.1.0` no commit que registra esta decisão. A `v1.0.1` segue marcada como a referência anterior.
+- O custo fica publicado: p50 38,0 s contra 24,2 s e p95 111,7 s contra 47,6 s, nesta máquina.
+- O vídeo de arquitetura mostra a v1.0. O README avisa isso, e o vídeo não foi regravado.
 
 ## Ressalvas
 

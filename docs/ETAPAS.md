@@ -443,7 +443,7 @@
   - nota (30/11/2026): regra nova no roteador (`7e2daf6`), que manda chamar a ferramenta para lei, norma, órgão regulador, política monetária e programa de governo descritos no documento.
     - **f11d7:** **4/4 respondidas** (juiz: B029, B077 e B084 com 1,0; B055 com 0,5) e **17/17 fora do escopo recusadas**. **Cumprido.**
     - Nas 150 (f11d5), o fora do escopo seguiu em 1,00.
-- [~] **F11.8** Medida final no conjunto cego: A6 v1.1 × A6 v1.0.1 (e o A3) nas 100, mais o A6 v1.1 nas 60 e nas 24
+- [x] **F11.8** Medida final no conjunto cego: A6 v1.1 × A6 v1.0.1 (e o A3) nas 100, mais o A6 v1.1 nas 60 e nas 24
   - aceite: ganho de correção ≥ +0,05 com o IC pareado inteiro acima de zero; fora do escopo ≥ 7 de 8; nas 60 e nas 24, no máximo 0,05 abaixo da v1; latência p50 ≤ 1,5 × a da v1.0.1; relatório `eval/resultados/f11-melhoria.md` gerado por comando
   - depende: F11.3, F11.4, F11.5, F11.6, F11.7
   - preparação (01/12/2026): as dependências estão fechadas.
@@ -458,7 +458,10 @@
     - **Latência: p50 38,0 s × 24,2 s = 1,57 ×**, e o limite é 1,5 × ✘.
     - 6 execuções contadas. A 1ª da base foi inválida: o worktree estava sem `.env` e não gerou nenhuma resposta.
     - Pela regra, a F11 fica `[~]` e o resultado é publicado como está. A F11.9 não roda, e o próximo passo é do dono.
-- [ ] **F11.9** Congelar a v1.1: tag `v1.1.0`, README com os números, ADR
+  - decisão do dono (01/12/2026, ~21:00): "tudo bem a latência maior se a precisão aumentou".
+    - É decisão nova, não aceite: o critério de latência segue não cumprido.
+    - A tarefa fecha `[x]` por essa decisão, como a F11.3 e a F11.5 fecharam pela regra das rodadas.
+- [x] **F11.9** Congelar a v1.1: tag `v1.1.0`, README com os números, ADR
   - aceite: aceite da F11.8 cumprido; números no README, quaisquer que sejam
   - nota (30/11/2026, pergunta do dono): conferir o vídeo didático da arquitetura (`data/video/arquitetura/narracao_completa.txt`) contra o que a v1.1 mudar. Ele narra "doze ferramentas", "no máximo duas rodadas" e os números da escada da v1 (A6 0,87). O que ficar desatualizado é regravado, ou o vídeo ganha um aviso de que mostra a v1.0
   - depende: F11.8
@@ -468,7 +471,11 @@
       - os números da F11 nos dois READMEs, publicados como estão;
       - a conferência do vídeo: o catálogo segue com 12 ferramentas, `MAX_RODADAS` segue 2 e os números narrados são os da v1, então nada a regravar enquanto a `v1.0.1` for a versão.
     - Verificação do `main` (candidato): `npx playwright test --project=interface` **236/236**; `npm run smoke` contra a API recompilada no `main` **1/1** (34,5 s).
-    - Se o dono decidir aceitar o custo de latência (decisão nova, não aceite), a tag e a narração voltam a esta tarefa.
+    - **Fechada às ~21:00**, depois da decisão do dono de aceitar o custo de latência. A condição "aceite da F11.8 cumprido" foi trocada pela decisão dele, e a troca fica registrada aqui e no ADR-086.
+    - O que foi feito:
+      - a tag `v1.1.0`, local, no commit que registra a decisão (o push é com o dono);
+      - os READMEs dizem que a versão é a `v1.1.0`;
+      - o vídeo ganhou no README o aviso de que mostra a v1.0 (não foi regravado).
 - [~] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
   - aceite: rascunho revisado
   - nota (30/11/2026): era a F10.4; passou para o fim da F11 por decisão do dono, para sair com os números finais

@@ -13,7 +13,7 @@ Based on *Essential GraphRAG* (Bratanič & Hane, Manning, 2025). Each layer was 
 **Videos (narrated in Portuguese):**
 
 - [Demo (1 min 8 s)](docs/video/demonstracao-rotas-cypher.webm): three real questions against the local stack, in the assistant screen with the developer view on. It shows the route the agent picks, the generated Cypher query and the citations opening the document at the page. The script and the checks were fixed before recording, in [`eval/f103-roteiro-video.md`](eval/f103-roteiro-video.md).
-- [Architecture (6 min 50 s)](docs/video/arquitetura.mp4): a narrated explainer covering indexing, the three graph layers, the agent with its critic, the models and the A0–A6 ablation ladder.
+- [Architecture (6 min 50 s)](docs/video/arquitetura.mp4): a narrated explainer covering indexing, the three graph layers, the agent with its critic, the models and the A0–A6 ablation ladder. It shows v1.0: the numbers it narrates are those of the v1 ladder. v1.1 adds a completeness review and code-computed counts after the writer, and is not in the video.
 
 <sub>Excerpts shown: Banco do Brasil S.A., *Formulário de Referência 2026*, version 7, filed with the CVM. The document is not in this repository (see [ADR-009](docs/adr/ADR-009-documento.md)).</sub>
 
@@ -69,7 +69,7 @@ The test set is 100 new questions on randomly drawn pages (`eval/golden_f11.csv`
 
 - **The quality gain is real:** +0.155 in paired correctness (CI 0.085 to 0.230). 30 questions went up, 6 went down and 64 stayed the same. Every category improved, and aggregation went from 0.76 to 0.94. The candidate scored 0.925 on the 60, 0.833 on the 24 and 8 of 8 out of scope.
 - **The acceptance rule was not met, on latency alone:** p50 was 1.57× that of `v1.0.1`, against a limit of 1.5×. The extra time comes from the completeness review and the code-computed counts, which are extra calls to the 35B model.
-- By the rule fixed beforehand, **`v1.0.1` remains the frozen version** and there is no `v1.1.0` tag. The `main` branch carries the candidate code. Details are in [the report](eval/resultados/f11-melhoria.md) and [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
+- By the rule fixed beforehand, a failed acceptance would keep `v1.0.1` as the version. After the result, the owner made a **new decision**, recorded as such and not as an acceptance: the higher latency is acceptable because correctness went up. **`v1.1.0` is the current version**, and `v1.0.1` remains tagged as the previous reference. Details are in [the report](eval/resultados/f11-melhoria.md) and [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
 
 ### v1 targets (ARQUITETURA §1.3)
 

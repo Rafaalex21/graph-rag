@@ -11,7 +11,7 @@ Baseado em *Essential GraphRAG* (Bratanič & Hane, Manning, 2025). Cada camada s
 **Vídeos:**
 
 - [Demonstração (1 min 8 s)](docs/video/demonstracao-rotas-cypher.webm): três perguntas reais contra a pilha local, na tela do assistente com a visão dev ligada. Mostra a rota que o agente escolhe, a consulta Cypher gerada e as citações abrindo o documento na página. O roteiro e as checagens foram fixados antes de gravar, em [`eval/f103-roteiro-video.md`](eval/f103-roteiro-video.md).
-- [Arquitetura (6 min 50 s)](docs/video/arquitetura.mp4): vídeo didático, narrado, que percorre a indexação, as três camadas do grafo, o agente com o crítico, os modelos e a escada de ablações A0–A6.
+- [Arquitetura (6 min 50 s)](docs/video/arquitetura.mp4): vídeo didático, narrado, que percorre a indexação, as três camadas do grafo, o agente com o crítico, os modelos e a escada de ablações A0–A6. Ele mostra a v1.0: os números narrados são os da escada da v1. A v1.1 acrescenta, depois do redator, uma revisão de completude e contas feitas por código, que não aparecem no vídeo.
 
 <sub>Trechos exibidos: Banco do Brasil S.A., *Formulário de Referência 2026*, versão 7, protocolado na CVM. O documento não está neste repositório (ver [ADR-009](docs/adr/ADR-009-documento.md)).</sub>
 
@@ -67,7 +67,7 @@ O conjunto de teste tem 100 perguntas novas em páginas sorteadas (`eval/golden_
 
 - **O ganho de qualidade é real:** +0,155 de correção pareada (IC 0,085 a 0,230). Subiram 30 perguntas, caíram 6 e 64 ficaram iguais. Todas as categorias melhoraram, e a agregação foi de 0,76 para 0,94. O candidato fez 0,925 nas 60, 0,833 nas 24 e 8 de 8 fora do escopo.
 - **O aceite não foi cumprido, só pela latência:** a p50 foi 1,57 × a da `v1.0.1`, e o limite era 1,5 ×. O tempo a mais vem da revisão de completude e das contas por código, que são chamadas a mais ao modelo de 35B.
-- Pela regra fixada antes, **a `v1.0.1` continua sendo a versão congelada** e não há tag `v1.1.0`. O `main` traz o código do candidato. Os detalhes estão no [relatório](eval/resultados/f11-melhoria.md) e no [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
+- Pela regra fixada antes, um aceite que falha manteria a `v1.0.1` como versão. Depois do resultado, o dono tomou uma **decisão nova**, registrada como tal e não como aceite: a latência maior é aceitável porque a correção subiu. **A versão atual é a `v1.1.0`**, e a `v1.0.1` segue marcada como a referência anterior. Os detalhes estão no [relatório](eval/resultados/f11-melhoria.md) e no [ADR-086](docs/adr/ADR-086-resultado-da-f11.md).
 
 ### Metas da v1 (ARQUITETURA §1.3)
 
