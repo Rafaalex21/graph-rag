@@ -402,18 +402,28 @@
     - O teto de 11 foi sabido antes de rodar: a B066 e a B069 são falha de busca de tabela, e a B122 é limite da régua. A rodada 1 teve 11 e a rodada 2 teve 12 porque a busca extra do crítico trouxe a tabela da B082.
     - **Latência:** p50 de 45 s para 29 s nas 15, porque o crítico fecha na 1ª rodada.
     - **Sem aceite pós-hoc.** A f11d3, nas 150, confere se o conserto não piora nada. Detalhes em `eval/f11-medida-melhoria.md`.
-- [ ] **F11.4** Busca por nome próprio (pessoas, órgãos, comitês)
+- [x] **F11.4** Busca por nome próprio (pessoas, órgãos, comitês)
   - aceite: nas 5 falhas de busca da r2 (B002, B030, B035, B075, B117), a página do gabarito entra nas evidências em ≥ 4 (era 0)
   - depende: F11.2
-- [ ] **F11.5** Crítico parte por parte: pergunta com várias partes só sai com cada parte respondida ou declarada ausente
+  - nota (30/11–01/12/2026): o índice de texto `table_ft` (Neo4j, analisador `brazilian`) acha a tabela pelo nome próprio da pergunta.
+    - **Cumprido na rodada 1 (f11d4):** a página do gabarito entrou nas evidências em **5/5**. O juiz deu nota > 0 em 2/5.
+    - Rodadas 2 e 3 (f11d4b e f11d4c) trazem as tabelas irmãs da mesma página, porque o currículo fica partido em várias tabelas. Na f11d4b, o trecho do gabarito chegou ao redator em 4/5, com o juiz igual. A f11d4c juntou tudo numa evidência só e deu o mesmo resultado (4/5; juiz igual): o redator não liga o nome às linhas das tabelas irmãs. Esse é um limite que fica registrado.
+- [~] **F11.5** Crítico parte por parte: pergunta com várias partes só sai com cada parte respondida ou declarada ausente
   - aceite: das 46 parciais da r2, ≥ 15 viram 1,0, e no máximo 5 das 70 certas caem
   - depende: F11.3
+  - nota (01/12/2026): o diagnóstico mostrou que o defeito está no **redator**, não no crítico. A maioria das parciais omite um detalhe que está nas evidências. O conserto foi para o redator e o aceite ficou o mesmo.
+    - **Rodada 1 (f11d5):** regra 5 nova e `MAX_TOKENS` 1.000. 13/46 viram 1,0 e 6/70 caem: **não cumprido**. A correção nas 150 ficou em 0,737 (f11d3: 0,713), e o multi-hop caiu de 0,71 para 0,42.
+    - **Rodada 2 (f11d5b):** revisão de completude (2ª passada do redator) e `MAX_TOKENS` 1.500. Em andamento.
 - [ ] **F11.6** Contas e contagens por código: o modelo lista itens e valores com a evidência, e o código conta e soma
   - aceite: correção da agregação nas 25 da bateria de 150 de 0,36 para ≥ 0,55
   - depende: F11.3
-- [ ] **F11.7** Recusa indevida: normas e órgãos externos descritos no formulário deixam de ser "fora do escopo"
+  - nota (01/12/2026): o número do aceite já foi passado **sem este conserto**. Com a janela da F11.3, a agregação foi a 0,56 na f11d3 e a 0,68 na f11d5. Isso **não fecha a tarefa**, porque o aceite é do conserto por código, que não foi feito. **Decisão do dono:** fazer o conserto, ou retirar a tarefa com registro de que o alvo foi atingido por outro caminho.
+- [x] **F11.7** Recusa indevida: normas e órgãos externos descritos no formulário deixam de ser "fora do escopo"
   - aceite: B029, B055, B077 e B084 respondidas, e as 17 fora do escopo dos conjuntos vistos recusadas em ≥ 16
   - depende: F11.2
+  - nota (30/11/2026): regra nova no roteador (`7e2daf6`), que manda chamar a ferramenta para lei, norma, órgão regulador, política monetária e programa de governo descritos no documento.
+    - **f11d7:** **4/4 respondidas** (juiz: B029, B077 e B084 com 1,0; B055 com 0,5) e **17/17 fora do escopo recusadas**. **Cumprido.**
+    - Nas 150 (f11d5), o fora do escopo seguiu em 1,00.
 - [ ] **F11.8** Medida final no conjunto cego: A6 v1.1 × A6 v1.0.1 (e o A3) nas 100, mais o A6 v1.1 nas 60 e nas 24
   - aceite: ganho de correção ≥ +0,05 com o IC pareado inteiro acima de zero; fora do escopo ≥ 7 de 8; nas 60 e nas 24, no máximo 0,05 abaixo da v1; latência p50 ≤ 1,5 × a da v1.0.1; relatório `eval/resultados/f11-melhoria.md` gerado por comando
   - depende: F11.3, F11.4, F11.5, F11.6, F11.7
