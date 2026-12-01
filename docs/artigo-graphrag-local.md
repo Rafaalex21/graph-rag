@@ -1,6 +1,6 @@
 # GraphRAG 100% local numa GPU de 16 GB
 
-*Rascunho para revisão (F11.10). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 em `eval/`. Onde o número é de uma execução só, está dito.*
+*Rascunho para revisão (F11.10). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 e da F11 em `eval/`. Onde o número é de uma execução só, está dito.*
 
 ---
 
@@ -170,6 +170,51 @@ O conserto fez o que prometia: nenhum erro e nenhum 500 nas 300 respostas, e as 
 
 A segunda rodada também mostrou algo que uma só escondia: **quanto a nota varia de uma execução para outra.** Com o mesmo código, índice e juiz, 9 das 150 perguntas mudaram de nota no A3 e 20 no A6 (9 subiram, 11 caíram). O acerto numérico do A6 foi de 0,78 para 0,71 porque 4 das 49 perguntas numéricas caíram e 1 subiu. O agente faz várias chamadas ao LLM por pergunta, e cada uma pode sair diferente. Com uma execução por rodada, não dá para separar o efeito do conserto dessa variação. Por isso as duas rodadas ficam publicadas, cada uma com a sua versão, e a de referência passa a ser a r2, a do código atual.
 
+## Uma última volta: a F11, com conjunto cego
+
+Uma correção de 0,62 nas 150 era pouco para encerrar, então abri mais uma fase. A medida ([`eval/f11-medida-melhoria.md`](../eval/f11-medida-melhoria.md)) foi fixada antes de qualquer conserto, com o critério de aceite inteiro:
+- ganho de correção ≥ +0,05 sobre a `v1.0.1`, com o IC pareado inteiro acima de zero;
+- fora do escopo recusado em ≥ 7 de 8;
+- nas 60 e nas 24, no máximo 0,05 abaixo da v1;
+- **latência p50 ≤ 1,5 × a da `v1.0.1`**.
+
+Para não medir onde ajustei, escrevi um **conjunto cego de 100 perguntas**, com as mesmas regras da bateria de 150: páginas sorteadas e nenhuma página já usada como gabarito. Congelei o arquivo pelo sha256 antes do primeiro conserto. Os consertos foram guiados só pelos conjuntos já vistos, e o cego rodou uma vez, no fim.
+
+O diagnóstico começou de novo pelo que o modelo lê. Das 20 respostas "não encontrei" da r2, 15 tinham a página certa nas evidências. O redator lia no máximo 16 evidências e 24.000 caracteres, ou seja, 1.500 caracteres por evidência, para Pais de ~5.000. **Era o mesmo defeito da F9.4, um andar acima.** Entraram cinco consertos, cada um com aceite próprio e rodadas contadas:
+- evidência inteira para o redator;
+- busca por nome próprio;
+- uma revisão de completude depois do redator;
+- contas e contagens feitas por código, não pelo modelo;
+- uma regra no roteador para não recusar normas e órgãos externos que o documento descreve.
+
+Dois desses consertos não cumpriram o próprio aceite: a evidência inteira, em duas rodadas, e a revisão, em três. Os dois ficaram no candidato pela regra fixada antes: "fica se não piorar nada".
+
+O resultado no conjunto cego ([`eval/resultados/f11-melhoria.md`](../eval/resultados/f11-melhoria.md)):
+
+| Execução | Correção | Página citada | Acerto numérico | Latência p50 / p95 |
+|---|---:|---:|---:|---:|
+| A3 `v1.0.1` | 0,46 (0,37 a 0,55) | 0,50 | 0,55 | 6,1 / 16,6 s |
+| A6 `v1.0.1` | 0,67 (0,59 a 0,74) | 0,86 | 0,83 | 24,2 / 47,6 s |
+| A6 v1.1 (candidato) | **0,82** (0,76 a 0,89) | **0,93** | **0,93** | 38,0 / 111,7 s |
+| v1.1 − `v1.0.1`, pareado | **+0,155** (0,085 a 0,230) | | | |
+
+| Categoria | n | A3 `v1.0.1` | A6 `v1.0.1` | A6 v1.1 |
+|---|---:|---:|---:|---:|
+| factual | 25 | 0,32 | 0,44 | 0,66 |
+| numérica | 25 | 0,46 | 0,74 | 0,88 |
+| agregação | 17 | 0,53 | 0,76 | 0,94 |
+| temática | 17 | 0,47 | 0,76 | 0,85 |
+| multi-hop | 8 | 0,19 | 0,44 | 0,69 |
+| fora do escopo | 8 | 1,00 | 1,00 | 1,00 |
+
+Por pergunta, 30 subiram, 6 caíram e 64 ficaram iguais. Nas 60, o candidato fez 0,925 e, nas 24, 0,833, sem regressão. O fora do escopo foi 8 de 8.
+
+**E o aceite não foi cumprido.** A latência p50 foi 38,0 s, contra 24,2 s: **1,57 ×**, para um limite de 1,5 ×. O custo vem de dois consertos, a revisão e as contas, que são chamadas a mais a um modelo de 35B. Esse era o risco escrito no registro antes de rodar, com o número das 150 (1,67 ×). A regra é a mesma do resto do projeto: sem aceite pós-hoc e sem mudar o limite depois de ver o resultado. Por isso a **`v1.0.1` continua sendo a versão congelada**. A v1.1 fica como candidata, e aceitar o custo de latência é uma decisão nova, que precisa ser registrada como tal.
+
+Duas leituras:
+- **O ganho de qualidade é o maior do projeto num conjunto cego:** +0,155, com o intervalo inteiro acima de zero. A agregação, que invertia na bateria de 150 (A6 abaixo do A3), passou a 0,94.
+- **Qualidade e latência puxam para lados opostos neste hardware.** Cada passo que melhora a resposta é mais uma volta no modelo. A p95 de 112 s é o preço mais visível.
+
 ## Onde não chegou
 
 Metas fixadas no início e não atingidas, com o número:
@@ -177,6 +222,7 @@ Metas fixadas no início e não atingidas, com o número:
 - **Latência de pergunta simples:** a meta era 1º token ≤ 5 s e resposta ≤ 20 s. O medido foi 1º token em **14,6 s** e resposta em 15,5 s (medianas); 24 de 30 terminam em ≤ 20 s. O redator só começa a escrever depois de o ciclo de busca terminar, e cada passo é uma chamada a um modelo de 35B com parte dos pesos na RAM. Streaming dos passos ajuda a espera (o Rastro mostra o que está acontecendo), mas não muda o número.
 - **100% das afirmações numéricas com página:** 92% nas 60 e 100% nas 24. As 5 frases sem citação são rótulos de uma lista numerada.
 - **RAM ≤ 28 GB:** 31,6 GB com o sistema inteiro.
+- **Aceite da F11:** a latência p50 do candidato v1.1 ficou em 1,57 × a da `v1.0.1`, e o limite era 1,5 ×. Os outros quatro critérios passaram.
 
 E as ressalvas que valem para tudo acima:
 
@@ -218,10 +264,12 @@ Foram cinco gravações. As duas primeiras falharam pelo mesmo motivo, e ele vir
 
 ## Reproduzir
 
-Código, ADRs e medidas: este repositório. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`).
+Código, ADRs e medidas: este repositório. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`), e `uv run python -m indexer.f11 relatorio` para a F11 (as execuções saem de `infra/rodar-f11.ps1`).
 
 ---
 
 *Notas para a revisão (apagar antes de publicar):*
 - *Conferir com o dono o tom da seção "Onde não chegou" e se as ressalvas sobre o golden ficam no corpo ou em nota.*
 - *Trechos do documento: só os curtos, com fonte citada (ADR-009).*
+- *A seção da F11 foi escrita com a v1.0.1 ainda congelada. Se o dono decidir aceitar o custo de latência e marcar `v1.1.0`, a seção e a introdução mudam.*
+- *A introdução ainda não cita a F11. Decidir com o dono se o "maior ganho" da abertura passa a citar a F11.*
