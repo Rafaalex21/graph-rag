@@ -143,6 +143,7 @@ for (const c of casos) {
       rodadas: r.rodadas,
       ferramentas: r.ferramentasUsadas,
       modo_do_redator: resposta.modo,
+      contas: resposta.contas ?? [],
       modelo: values.modelo,
     };
   } catch (e) {

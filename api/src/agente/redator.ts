@@ -16,6 +16,7 @@
 import { LlmAbortadoError, type EventoFluxo, type Mensagem, type OpcoesFluxo } from "../llm/index.ts";
 import type { Turno } from "./atualizador.ts";
 import type { EstadoDoCiclo } from "./ciclo.ts";
+import { blocoDeContas, fazerContas, precisaDeConta, type ContaFeita } from "./contas.ts";
 import { compactaLinhas, janela, limiteIgual, termosDaPergunta } from "./janela.ts";
 import { declaracaoDeAusencia, dividirAfirmacoes, formatoNaoBrasileiro, numeroTemLastro, numerosDoTexto, type NumeroEncontrado } from "./numeros.ts";
 
@@ -87,6 +88,8 @@ export interface RespostaRedator {
   erro?: string;
   uso: { entrada: number; saida: number };
   ms: { total: number; primeiroToken: number | null };
+  /** F11.6: as contas feitas por código e entregues ao redator (vazio quando a pergunta não pede conta). */
+  contas?: ContaFeita[];
 }
 
 export type EventoRedator = { fase: "token"; texto: string } | { fase: "reparo"; frases: number } | { fase: "fim"; ms: number };
@@ -128,7 +131,14 @@ export function selecionar(evidencias: readonly EvidenciaParaRedator[], pergunta
   return lista.map((ev, i) => ({ ref: `E${i + 1}`, ev, texto: janela(ev.texto, limite, termos) }));
 }
 
-export function montarMensagensRedator(entrada: EntradaRedator): Mensagem[] {
+/** As evidências selecionadas, no formato que vai ao modelo. */
+function blocoDeEvidencias(entrada: EntradaRedator): string {
+  const blocos = selecionar(entrada.evidencias, entrada.pergunta).map((x) => `[${x.ref}] (${x.ev.paginas || "sem página"}) ${blindar(x.texto === "" ? `(${x.ev.tipo} sem texto)` : x.texto)}`);
+  return `<evidencias>\n${blocos.join("\n")}\n</evidencias>`;
+}
+
+/** `contas`: o bloco `<contas>` da F11.6, que entra depois das evidências; vazio quando não há conta. */
+export function montarMensagensRedator(entrada: EntradaRedator, contas = ""): Mensagem[] {
   const pergunta = `<pergunta>${blindar(cortar(entrada.pergunta, MAX_PERGUNTA))}</pergunta>`;
   if (entrada.estado === "sem_consulta" || entrada.evidencias.length === 0) {
     return [
@@ -136,8 +146,7 @@ export function montarMensagensRedator(entrada: EntradaRedator): Mensagem[] {
       { role: "user", content: pergunta },
     ];
   }
-  const blocos = selecionar(entrada.evidencias, entrada.pergunta).map((x) => `[${x.ref}] (${x.ev.paginas || "sem página"}) ${blindar(x.texto === "" ? `(${x.ev.tipo} sem texto)` : x.texto)}`);
-  const partes = [`<evidencias>\n${blocos.join("\n")}\n</evidencias>`, pergunta];
+  const partes = [blocoDeEvidencias(entrada), ...(contas === "" ? [] : [blindar(contas)]), pergunta];
   if (entrada.estado === "incompleta" && entrada.faltando.trim() !== "") {
     partes.push(`O crítico apontou que falta nas evidências: ${blindar(cortar(entrada.faltando, 300))}. Responda só com o que as evidências sustentam. O que falta pode existir no documento e a busca não ter achado: não diga que "não consta no documento"; diga "Não encontrei nos trechos consultados" e o que faltou.`);
   }
@@ -276,7 +285,13 @@ export async function redigir(llm: LlmDoRedator, entrada: EntradaRedator, opcoes
   const selecionadas = selecionar(entrada.evidencias, entrada.pergunta);
   const porRef = new Map(selecionadas.map((x) => [x.ref, x.ev]));
   const refsValidas = new Set(porRef.keys());
-  const mensagens = montarMensagensRedator(entrada);
+  // F11.6: pergunta que pede conta ou contagem → o modelo extrai os itens e o código conta e soma, antes da 1ª passada
+  let contas: ContaFeita[] = [];
+  if (entrada.estado !== "sem_consulta" && precisaDeConta(entrada.pergunta)) {
+    const pergunta = `<pergunta>${blindar(cortar(entrada.pergunta, MAX_PERGUNTA))}</pergunta>`;
+    contas = await fazerContas(llm, blocoDeEvidencias(entrada), pergunta, refsValidas, opcoes.signal);
+  }
+  const mensagens = montarMensagensRedator(entrada, blocoDeContas(contas));
 
   /** Uma geração em fluxo. `visivel`: os tokens vão ao chamador (a 1ª passada). */
   const gerar = async (msgs: Mensagem[], visivel: boolean): Promise<{ texto: string; cortada: boolean; interrompida: Error | null; recebeuToken: boolean }> => {
@@ -360,6 +375,7 @@ export async function redigir(llm: LlmDoRedator, entrada: EntradaRedator, opcoes
     ...(erro ? { erro } : {}),
     uso,
     ms: { total: ms(), primeiroToken },
+    contas,
   };
   avisa({ fase: "fim", ms: resposta.ms.total });
   return resposta;
