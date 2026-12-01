@@ -384,7 +384,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 
 | Execução | Código | Conjunto | Situação |
 |---|---|---|---|
-| `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar; espera o "vai" do dono |
+| `f11-a6` | candidato v1.1 | teste (100) | registrada antes de rodar. "Vai" do dono em 01/12 (~16:45): "pode fazer o push dos commits locais e seguir pra próxima etapa". Código do agente `3bf9343`; o script roda no commit deste registro e grava o hash no log |
 | `f11-a6-base` | `v1.0.1` (worktree da tag) | teste (100) | registrada antes de rodar |
 | `f11-a3` | `v1.0.1` (busca do Python igual à da tag) | teste (100) | registrada antes de rodar |
 | `f11-a6-60` | candidato v1.1 | as 60 (`golden.csv`) | registrada antes de rodar |
