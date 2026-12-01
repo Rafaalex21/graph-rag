@@ -413,11 +413,20 @@
   - depende: F11.3
   - nota (01/12/2026): o diagnóstico mostrou que o defeito está no **redator**, não no crítico. A maioria das parciais omite um detalhe que está nas evidências. O conserto foi para o redator e o aceite ficou o mesmo.
     - **Rodada 1 (f11d5):** regra 5 nova e `MAX_TOKENS` 1.000. 13/46 viram 1,0 e 6/70 caem: **não cumprido**. A correção nas 150 ficou em 0,737 (f11d3: 0,713), e o multi-hop caiu de 0,71 para 0,42.
-    - **Rodada 2 (f11d5b):** revisão de completude (2ª passada do redator) e `MAX_TOKENS` 1.500. Em andamento.
-- [ ] **F11.6** Contas e contagens por código: o modelo lista itens e valores com a evidência, e o código conta e soma
+    - **Rodada 2 (f11d5b):** revisão de completude (2ª passada do redator) e `MAX_TOKENS` 1.500. 25/46 viram 1,0, mas 8/70 caem: **não cumprido**. A correção nas 150 foi a 0,767 e o multi-hop voltou a 0,63. p50 de 37,6 s.
+    - **Rodada 3 (f11d5c), a última:** a revisão não troca valor, não nega o que a evidência diz e confere o que não existe. O código já inclui as contas da F11.6. Em andamento (01/12, 13:00).
+    - **Se falhar:** a revisão sai, ou fica se a correção for ≥ 0,737 e nenhuma categoria cair mais de 0,05 contra a f11d5.
+- [x] **F11.6** Contas e contagens por código: o modelo lista itens e valores com a evidência, e o código conta e soma
   - aceite: correção da agregação nas 25 da bateria de 150 de 0,36 para ≥ 0,55
   - depende: F11.3
-  - nota (01/12/2026): o número do aceite já foi passado **sem este conserto**. Com a janela da F11.3, a agregação foi a 0,56 na f11d3 e a 0,68 na f11d5. Isso **não fecha a tarefa**, porque o aceite é do conserto por código, que não foi feito. **Decisão do dono:** fazer o conserto, ou retirar a tarefa com registro de que o alvo foi atingido por outro caminho.
+  - nota (01/12/2026): o número do aceite já foi passado **sem este conserto**. Com a janela da F11.3, a agregação foi a 0,56 na f11d3 e a 0,68 na f11d5. Isso **não fecha a tarefa**, porque o aceite é do conserto por código, que não foi feito. **Decisão do dono:** fazer o conserto ("vamos tentar o fix pra ver se muda algo").
+    - **Conserto:** `api/src/agente/contas.ts` (`2626483`). O modelo só extrai os itens com o `E#`; o código conta, soma e subtrai; o redator recebe um bloco `<contas>`. Antes de rodar, ficou registrada uma comparação contra a f11d5b, que isola o conserto.
+    - **Rodada 1 (f11d6), cumprido:** agregação **0,76** (era 0,36 na r2; 0,64 na f11d5b). Correção nas 150: **0,793** (f11d5b 0,767). **4 das 6** de conta com 1,0. As três condições da comparação valem, e as contas ficam no candidato.
+    - **Defeitos registrados:**
+      - B106: a extração somou dois números do mesmo curso e a resposta afirma um total falso; o juiz não pegou.
+      - B111: a contagem juntou linhas de outros administradores, que é o defeito das tabelas irmãs.
+      - B109: a extração listou 6 das 8 práticas.
+    - **Latência:** p50 de 40,8 s (f11d5b 37,6).
 - [x] **F11.7** Recusa indevida: normas e órgãos externos descritos no formulário deixam de ser "fora do escopo"
   - aceite: B029, B055, B077 e B084 respondidas, e as 17 fora do escopo dos conjuntos vistos recusadas em ≥ 16
   - depende: F11.2
