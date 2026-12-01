@@ -414,8 +414,11 @@
   - nota (01/12/2026): o diagnóstico mostrou que o defeito está no **redator**, não no crítico. A maioria das parciais omite um detalhe que está nas evidências. O conserto foi para o redator e o aceite ficou o mesmo.
     - **Rodada 1 (f11d5):** regra 5 nova e `MAX_TOKENS` 1.000. 13/46 viram 1,0 e 6/70 caem: **não cumprido**. A correção nas 150 ficou em 0,737 (f11d3: 0,713), e o multi-hop caiu de 0,71 para 0,42.
     - **Rodada 2 (f11d5b):** revisão de completude (2ª passada do redator) e `MAX_TOKENS` 1.500. 25/46 viram 1,0, mas 8/70 caem: **não cumprido**. A correção nas 150 foi a 0,767 e o multi-hop voltou a 0,63. p50 de 37,6 s.
-    - **Rodada 3 (f11d5c), a última:** a revisão não troca valor, não nega o que a evidência diz e confere o que não existe. O código já inclui as contas da F11.6. Em andamento (01/12, 13:00).
-    - **Se falhar:** a revisão sai, ou fica se a correção for ≥ 0,737 e nenhuma categoria cair mais de 0,05 contra a f11d5.
+    - **Rodada 3 (f11d5c), a última:** a revisão não troca valor, não nega o que a evidência diz e confere o que não existe. O código já inclui as contas da F11.6. 27/46 viram 1,0, mas 9/70 caem: **não cumprido**. A correção nas 150 ficou em 0,787, e o p50 em 42,3 s.
+    - **Decisão pela regra registrada antes de rodar:** a revisão sai, ou fica se a correção for ≥ 0,737 e nenhuma categoria cair mais de 0,05 contra a f11d5. As duas condições valem, e **a revisão fica no candidato**.
+    - O aceite da tarefa não foi cumprido nas 3 rodadas e fica assim, sem aceite pós-hoc. O conserto entra na F11.8 pela regra das 3 rodadas.
+    - Duas das quedas para 0 (B059 e B106) vêm das contas da F11.6, não da revisão.
+    - **Fechar como `[x]` com o aceite não cumprido, ou deixar `[~]`:** decisão do dono.
 - [x] **F11.6** Contas e contagens por código: o modelo lista itens e valores com a evidência, e o código conta e soma
   - aceite: correção da agregação nas 25 da bateria de 150 de 0,36 para ≥ 0,55
   - depende: F11.3
