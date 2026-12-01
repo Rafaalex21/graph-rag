@@ -317,6 +317,39 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 - A latência é registrada: o conserto custa uma chamada a mais quando dispara.
 - **Confusão registrada antes de rodar:** se a f11d5b não cumprir o aceite e a F11.5 tiver rodada 3, a base da comparação continua a f11d5b, e isso é anotado.
 
+
+## F11.5, rodada 3: revisão que não troca nem nega (pré-registro, 01/12/2026, 10:20)
+
+**Pedido do dono (01/12):** "Sim, pré-registra", depois da f11d5b não cumprir o aceite. É a **última rodada** da F11.5 pela regra das 3 rodadas.
+
+**Errata da rodada 2, antes da rodada 3.** A revisão de completude subiu as parciais (25/46), mas 8 das 70 certas caíram. As 8 quedas, lidas uma a uma:
+- **B019 (0):** saiu `ausente` com a mensagem fixa. O pipeline não achou evidência nesta execução e a revisão não rodou. Não é da revisão.
+- **B106 (0):** a revisão trocou o número da p. 51 (76.628) pelo da tabela da p. 185 (76.435). O documento traz os dois.
+- **B099 e B059 (0,5):** a resposta diz que o documento "não traz" ou "não menciona" algo que a evidência afirma de outro jeito. Na B099, a evidência diz que não há política formal; na B059, a resposta diz que não há contagem explícita.
+- **B028 (0,5):** falta "não há opções de ações", que a evidência diz. A revisão acrescenta o que existe, não o que a evidência diz que não existe.
+- **B045, B110 e B113 (0,5):** o juiz pede o que a pergunta não pede: outro valor, o passivo atuarial, a data do contrato. A resposta está certa no que foi perguntado. Ficam registradas como prováveis variações do juiz; isso não muda a nota.
+
+**O conserto da rodada 3.** Só o pedido de revisão muda. O redator, a regra 5, o `MAX_TOKENS` e o resto ficam iguais. Ao pedido da rodada 2, acrescentam-se três regras:
+1. **Não trocar:** um valor que a resposta já dá não é trocado por outro. Se duas evidências trazem valores diferentes para a mesma coisa, a resposta dá os dois, cada um com a sua evidência.
+2. **Não negar o que está lá:** quando a evidência diz que algo não existe, não há ou não se aplica, a resposta afirma isso como está ("o Banco não possui…"). Só se diz que algo não consta quando nenhuma evidência fala dele.
+3. **Contar o "não":** na conferência parte por parte, entra também o que as evidências dizem que não existe ou não se aplica àquela parte. Se a pergunta pede quantos, a resposta diz o número.
+
+**A rodada f11d5c.**
+- Nas **150** de `golden_f105.csv`. Gerar como na f11d5b, com o nome `f11d5c-a6`, e julgar só a correção.
+- **Código:** o candidato depois da decisão da F11.6, mais este conserto.
+  - Se a f11d6 mantiver as contas por código, elas entram na f11d5c.
+  - Se não mantiver, elas saem antes de rodar.
+  - O commit da rodada é anotado na linha da tabela.
+- Roda depois da f11d6. A GPU não roda as duas ao mesmo tempo.
+- **Aceite de desenvolvimento, o mesmo das rodadas 1 e 2:** das 46 parciais da r2, **≥ 15 viram 1,0**, e **no máximo 5 das 70 certas da r2 caem**.
+- **Se não cumprir:** é a 3ª rodada, e vale a regra da seção de consertos: a revisão sai do candidato, ou fica se não piorar nada. "Não piorar nada" é decidido agora:
+  - correção nas 150 ≥ a da f11d5 (0,737), a rodada sem revisão;
+  - nenhuma categoria abaixo da f11d5 em mais de 0,05.
+  - A decisão é registrada.
+- **Confusão registrada antes de rodar:**
+  - se as contas da F11.6 ficarem, a f11d5c mede as duas mudanças juntas contra a r2;
+  - o juiz muda de nota sozinho: 20 das 150 mudaram entre a r1 e a r2, e 3 de 41 respostas iguais mudaram entre a f11d3 e a f11d5. O limite de 5 quedas fica como está.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -331,6 +364,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | f11d5-a6 | 01/12/2026 | **feita**: aceite de desenvolvimento **não cumprido** (rodada 1 de 3) | Seção "F11.5" acima. 150 perguntas, candidato acumulado. **Nota antes de rodar:** o acumulado inclui também a rodada 2 da F11.4 (tabelas irmãs, `41c3166`), que entrou depois deste pré-registro. Código da rodada: `73353d8`; aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. **Resultado:** gerar 19:38–20:56, julgar até 21:20. 0 erros do sistema, 0 falhas do juiz. **Das 46 parciais da r2, 13 viram 1,0** (meta ≥ 15; na f11d3, 8). **Das 70 certas da r2, 6 caem** (limite 5): B059 para 0, B012, B099, B100, B110 e B113 para 0,5. **Correção nas 150: 0,737**, contra 0,713 na f11d3 e 0,62 na r2; a regra da f11d6 (correção abaixo da f11d3) não dispara. Por categoria, f11d5 contra f11d3: agregação 0,68 × 0,56; numérica 0,88 × 0,86; factual 0,70 × 0,67; temática 0,66 × 0,58; fora do escopo 1,00 × 1,00; **multi-hop 0,42 × 0,71** (cai). Latência: p50 26,9 s e p95 65,4 s, contra 25,5 s e 61,6 s. **Diagnóstico, depois da rodada:** (1) as respostas cresceram pouco (mediana 281 → 356 caracteres) e, das 33 parciais da r2 que seguem abaixo de 1,0, o juiz aponta **omissão de detalhe em 27**; em 8 casos conferidos (B021, B031, B057, B085, B103, B110, B113, B013), o detalhe omitido **está no `contexto`** em 7: a regra 5 sozinha não faz o redator trazer o detalhe; (2) **4 respostas foram cortadas no limite de 1.000 tokens** (B003, B054, B100, B108), e a B100 caiu por isso; (3) 41 respostas saíram idênticas às da f11d3 e 3 delas mudaram de nota (B085 e B113 caíram, B095 subiu): é variação do juiz, registrada, **sem desconto no aceite**; (4) 5 parciais viram "não encontrei" (B009, B034, B038, B043, B120), defeito de busca, fora desta tarefa. |
 | f11d5b-a6 | 01/12/2026 | **feita**: aceite de desenvolvimento **não cumprido** (rodada 2 de 3) | Seção "F11.5, rodada 2" acima. **Rodada 2 de 3 da F11.5.** 150 perguntas, candidato acumulado (`ce7ab53`) mais a revisão de completude e `MAX_TOKENS` 1.500; código da rodada `666a7d6`. Aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. **Resultado:** gerar 07:42–09:30, julgar até 10:13. 0 erros do sistema, 0 falhas do juiz. **Das 46 parciais da r2, 25 viram 1,0** (meta ≥ 15; f11d5: 13). **Das 70 certas da r2, 8 caem** (limite 5; f11d5: 6): B019 e B106 para 0; B028, B045, B059, B099, B110 e B113 para 0,5. B099, B110 e B113 já caíam na f11d5. **Correção nas 150: 0,767** (f11d5 0,737, f11d3 0,713, r2 0,62): a regra "revisão sai se ficar abaixo de 0,737" não dispara, e a revisão fica no candidato. Por categoria, f11d5b contra f11d5: factual 0,78 × 0,70; multi-hop **0,63** × 0,42 (f11d3 0,71: a queda da f11d5 volta em parte); agregação 0,64 × 0,68; numérica 0,88 × 0,88; temática 0,66 × 0,66; fora do escopo 1,0. Mecânicas: acerto numérico 0,88; página citada 0,93. **Latência: p50 37,6 s e p95 91,3 s** (f11d5: 26,9 e 65,4; a revisão custa ~11 s no p50 e ~26 s no p95). **As duas que vão a 0:** B019 sai `ausente` com mensagem fixa: o pipeline não achou evidência nesta execução; a revisão não roda nesse estado. B106: a revisão acrescentou o número de conclusões do curso, mas tirou-o da tabela da p. 185 (76.435), e não da p. 51 (76.628, o do gabarito); o próprio documento traz os dois números. Registro sem mudar a nota: não há aceite pós-hoc. |
 | f11d6-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.6" acima. **Rodada 1 de 3 da F11.6.** 150 perguntas, código da f11d5b (`666a7d6`) mais as contas por código. Aceite: agregação ≥ 0,55. Fica no candidato só se (a) agregação ≥ f11d5b + 0,08, (b) correção nas 150 ≥ f11d5b − 0,01 e (c) ≥ 3 das 6 de conta com 1,0. |
+| f11d5c-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.5, rodada 3" acima. **Rodada 3 de 3 da F11.5.** 150 perguntas. Código: o candidato depois da decisão da F11.6, mais a revisão que não troca nem nega. Aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. Se falhar, a revisão sai, ou fica se a correção for ≥ 0,737 e nenhuma categoria cair mais de 0,05 contra a f11d5. |
 
 ## Ressalvas já sabidas
 
