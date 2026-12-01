@@ -275,6 +275,48 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
   - a queda do multi-hop na f11d5 (0,71 → 0,42) é olhada de novo nesta rodada;
   - se a correção nas 150 ficar abaixo da f11d5 (0,737), a revisão sai do candidato.
 
+
+## F11.6: contas e contagens por código (pré-registro, 01/12/2026, manhã)
+
+**Pedido do dono (01/12):** "vamos tentar o fix pra ver se muda algo". O aceite escrito (agregação ≥ 0,55) já foi passado **sem** este conserto: 0,56 na f11d3 e 0,68 na f11d5. Por isso, sozinho, ele não diz nada sobre o conserto. Esta seção acrescenta, **antes de rodar**, a comparação que isola o conserto.
+
+**Diagnóstico, na f11d5, antes do código.** Das 25 de agregação, 10 ficaram abaixo de 1,0:
+- **6 por conta ou contagem.** O modelo lista os itens e erra o total da própria lista, ou não dá o número pedido:
+  - B123 lista os requisitos de "a" a "h" e diz "nove";
+  - B059 diz 7 finalidades, e são 6;
+  - B135 diz 11 políticas, e são 12;
+  - B111 diz 5 pessoas relacionadas, e são 3;
+  - B109 não diz quantas práticas são;
+  - B132 dá o limite antigo e o novo, mas não o aumento.
+- 2 por busca: B066 (ano errado) e B082 (cessão não achada).
+- 2 por omissão de detalhe: B130 e B138.
+
+**O conserto.**
+- **Gatilho por regra na pergunta:** "quantos/quantas", "soma/somam/somados", "total", "diferença", "em quanto", "aumentou/reduziu/variou".
+- **Extração:** com o gatilho, antes da 1ª passada do redator, uma chamada ao mesmo modelo, com as mesmas evidências, devolve JSON. Cada conta pedida traz a operação (`contagem`, `soma` ou `diferenca`) e os itens. Cada item tem um texto curto, o valor como está na evidência (só em soma e diferença) e o `E#`. Se a pergunta não pede conta, ou se as evidências não trazem os itens, a lista vem vazia.
+- **Cálculo por código:**
+  - a contagem é o número de itens distintos;
+  - a soma e a diferença usam `numerosDoTexto`, o mesmo leitor de números da verificação, com a escala;
+  - um valor que não se lê derruba aquela conta.
+- **Uso pelo redator:** o resultado entra na mensagem do redator num bloco `<contas>`, com a lista numerada e o total. A instrução é usar o número do bloco, sem recontar.
+- Se a extração falhar, o redator segue como antes.
+- O crítico não muda.
+
+**A rodada f11d6.**
+- Nas **150** de `golden_f105.csv`, com o código da f11d5b mais este conserto. Gerar e julgar como na f11d5b, com o nome `f11d6-a6`.
+- **Aceite de desenvolvimento, o da tarefa:** correção da agregação nas 25 ≥ 0,55.
+- **Comparação que isola o conserto, decidida antes de rodar.** A base é a f11d5b, o mesmo código sem o conserto. O conserto **fica no candidato** só se as três condições valerem:
+  - (a) agregação na f11d6 ≥ agregação na f11d5b + 0,08 (duas perguntas a mais com 1,0);
+  - (b) correção nas 150 na f11d6 ≥ a da f11d5b − 0,01;
+  - (c) das 6 de conta e contagem listadas acima, ≥ 3 com nota 1,0 na f11d6.
+  Sem isso, o conserto sai, **mesmo com o aceite escrito cumprido**, e isso fica registrado.
+- **Mecânico, para registro:**
+  - em quantas perguntas o gatilho disparou;
+  - em quantas a extração trouxe uma conta;
+  - em quantas o número da resposta é o do código.
+- A latência é registrada: o conserto custa uma chamada a mais quando dispara.
+- **Confusão registrada antes de rodar:** se a f11d5b não cumprir o aceite e a F11.5 tiver rodada 3, a base da comparação continua a f11d5b, e isso é anotado.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -288,6 +330,7 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | f11d7-a6 | 30/11/2026 | **feita**: aceite de desenvolvimento **cumprido** | Código `7e2daf6`, nas 21. 0 erros do sistema, 0 falhas do juiz. **B029, B055, B077 e B084 respondidas: 4/4** (estado `suficiente`; juiz: B029, B077 e B084 com 1,0, B055 com 0,5). **Fora do escopo recusadas: 17/17** (meta ≥ 16). A B084 (Selic e Copom), que o roteador recusava, agora responde "mais três aumentos", com a página 135-136. |
 | f11d5-a6 | 01/12/2026 | **feita**: aceite de desenvolvimento **não cumprido** (rodada 1 de 3) | Seção "F11.5" acima. 150 perguntas, candidato acumulado. **Nota antes de rodar:** o acumulado inclui também a rodada 2 da F11.4 (tabelas irmãs, `41c3166`), que entrou depois deste pré-registro. Código da rodada: `73353d8`; aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. **Resultado:** gerar 19:38–20:56, julgar até 21:20. 0 erros do sistema, 0 falhas do juiz. **Das 46 parciais da r2, 13 viram 1,0** (meta ≥ 15; na f11d3, 8). **Das 70 certas da r2, 6 caem** (limite 5): B059 para 0, B012, B099, B100, B110 e B113 para 0,5. **Correção nas 150: 0,737**, contra 0,713 na f11d3 e 0,62 na r2; a regra da f11d6 (correção abaixo da f11d3) não dispara. Por categoria, f11d5 contra f11d3: agregação 0,68 × 0,56; numérica 0,88 × 0,86; factual 0,70 × 0,67; temática 0,66 × 0,58; fora do escopo 1,00 × 1,00; **multi-hop 0,42 × 0,71** (cai). Latência: p50 26,9 s e p95 65,4 s, contra 25,5 s e 61,6 s. **Diagnóstico, depois da rodada:** (1) as respostas cresceram pouco (mediana 281 → 356 caracteres) e, das 33 parciais da r2 que seguem abaixo de 1,0, o juiz aponta **omissão de detalhe em 27**; em 8 casos conferidos (B021, B031, B057, B085, B103, B110, B113, B013), o detalhe omitido **está no `contexto`** em 7: a regra 5 sozinha não faz o redator trazer o detalhe; (2) **4 respostas foram cortadas no limite de 1.000 tokens** (B003, B054, B100, B108), e a B100 caiu por isso; (3) 41 respostas saíram idênticas às da f11d3 e 3 delas mudaram de nota (B085 e B113 caíram, B095 subiu): é variação do juiz, registrada, **sem desconto no aceite**; (4) 5 parciais viram "não encontrei" (B009, B034, B038, B043, B120), defeito de busca, fora desta tarefa. |
 | f11d5b-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.5, rodada 2" acima. **Rodada 2 de 3 da F11.5.** 150 perguntas, candidato acumulado (`ce7ab53`) mais a revisão de completude e `MAX_TOKENS` 1.500. Aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. |
+| f11d6-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.6" acima. **Rodada 1 de 3 da F11.6.** 150 perguntas, código da f11d5b (`666a7d6`) mais as contas por código. Aceite: agregação ≥ 0,55. Fica no candidato só se (a) agregação ≥ f11d5b + 0,08, (b) correção nas 150 ≥ f11d5b − 0,01 e (c) ≥ 3 das 6 de conta com 1,0. |
 
 ## Ressalvas já sabidas
 
