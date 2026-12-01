@@ -22,7 +22,7 @@ import { declaracaoDeAusencia, dividirAfirmacoes, formatoNaoBrasileiro, numeroTe
 export const MAX_EVIDENCIAS = 16;
 const MAX_CARACTERES_DAS_EVIDENCIAS = 40_000; // F11.3: ~10.400 tokens do Qwen no pior caso das 150; o slot tem 16.384
 const MAX_PERGUNTA = 2_000;
-const MAX_TOKENS = 1_000; // F11.5: 700 → 1.000, para a resposta com os detalhes de cada parte caber
+const MAX_TOKENS = 1_500; // F11.5: 700 → 1.000 (f11d5) → 1.500 (f11d5b: 4 respostas cortadas em 1.000)
 const TEMPERATURA = 0.2;
 
 export interface LlmDoRedator {
@@ -223,6 +223,9 @@ function mensagemDeReparo(texto: string, v: Verificacao, refs: readonly string[]
   return `${linhas.join("\n\n")}\n\nReescreva a resposta inteira corrigindo isso: termine cada frase com número com [E#] de uma evidência que existe e traz o número, ou, se nenhuma evidência o sustenta, tire a afirmação. Não acrescente nada novo.`;
 }
 
+/** F11.5 (f11d5b): a revisão de completude, pedida ao mesmo modelo depois da 1ª passada. */
+const PEDIDO_DE_REVISAO = `Confira a sua resposta contra as evidências, parte por parte da pergunta. Para cada parte, as evidências trazem algum detalhe sobre ela que a resposta não trouxe: valor, quanto variou, data, prazo, percentual, condição, exceção, motivo, norma citada, item de uma lista? Reescreva a resposta inteira acrescentando esses detalhes, com as mesmas regras: só o que está nas evidências, cada frase com número terminando com [E#]. Não tire o que já estava certo. Se não falta nada, devolva a resposta igual. Escreva só a resposta, sem comentar a revisão.`;
+
 const NAO_CONSTA = "Essa informação não consta no Formulário de Referência.";
 const FALHA = "Não consegui redigir a resposta agora. Tente novamente em instantes.";
 
@@ -307,15 +310,23 @@ export async function redigir(llm: LlmDoRedator, entrada: EntradaRedator, opcoes
     return r;
   }
 
-  let norm = normalizarMarcadores(primeira.texto, refsValidas);
+  // F11.5 (f11d5b): revisão de completude. Roda só sobre uma 1ª passada inteira; se falhar ou vier vazia, fica a 1ª.
+  let base = primeira;
+  if (!primeira.interrompida && !primeira.cortada && primeira.texto.trim() !== "" && entrada.estado !== "sem_consulta") {
+    const rascunho = normalizarMarcadores(primeira.texto, refsValidas).texto;
+    const revisada = await gerar([...mensagens, { role: "assistant", content: rascunho }, { role: "user", content: PEDIDO_DE_REVISAO }], false);
+    if (!revisada.interrompida && !revisada.cortada && revisada.texto.replace(/<think>[\s\S]*?<\/think>/gi, "").trim() !== "") base = revisada;
+  }
+
+  let norm = normalizarMarcadores(base.texto, refsValidas);
   let verificacao = verificar(norm.texto, porRef, norm.invalidas, entrada.pergunta);
   const antes = { sem_citacao: verificacao.sem_citacao.length, citacoes_invalidas: verificacao.citacoes_invalidas.length, formato_nao_ptbr: verificacao.formato_nao_ptbr.length };
-  let cortada = primeira.cortada || primeira.interrompida !== null;
-  let fallback: MotivoFallbackRedator | null = primeira.interrompida ? "fluxo_interrompido" : null;
-  let erro = primeira.interrompida?.message;
+  let cortada = base.cortada || base.interrompida !== null;
+  let fallback: MotivoFallbackRedator | null = base.interrompida ? "fluxo_interrompido" : null;
+  let erro = base.interrompida?.message;
   let reparos = 0;
 
-  if (!primeira.interrompida && !cortada && pendencias(verificacao) > 0 && entrada.estado !== "sem_consulta") {
+  if (!base.interrompida && !cortada && pendencias(verificacao) > 0 && entrada.estado !== "sem_consulta") {
     reparos = 1;
     avisa({ fase: "reparo", frases: verificacao.sem_citacao.length });
     const pedido: Mensagem[] = [...mensagens, { role: "assistant", content: norm.texto }, { role: "user", content: mensagemDeReparo(norm.texto, verificacao, [...refsValidas]) }];
