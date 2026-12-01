@@ -251,6 +251,30 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 - Se a correção nas 150 ficar abaixo da f11d3, a f11d6 refaz a medida sem este conserto, para separar a causa.
 - A latência é registrada, porque respostas maiores custam tempo de geração.
 
+
+## F11.5, rodada 2: revisão de completude (pré-registro, 01/12/2026, manhã)
+
+**Errata da rodada 1, antes da rodada 2.**
+- A regra 5 nova não bastou: o detalhe omitido está nas evidências e o redator não o traz (diagnóstico na linha da f11d5).
+- O limite de 1.000 tokens cortou 4 respostas.
+
+**O conserto da rodada 2.** O crítico continua igual. Duas mudanças no redator:
+- **Revisão de completude:** depois da 1ª passada, uma 2ª chamada ao mesmo modelo, com as mesmas evidências, a pergunta e a resposta da 1ª passada. O pedido é: conferir, parte por parte, se as evidências trazem algum detalhe sobre a pergunta que a resposta não trouxe (valor, variação, data, prazo, percentual, condição, exceção, motivo, norma, item de lista), e devolver a resposta inteira com esses detalhes e os mesmos marcadores `[E#]`; se não falta nada, devolver a resposta igual.
+  - A revisão roda só quando há evidências e a 1ª passada não foi cortada nem interrompida.
+  - Se a revisão falhar ou vier vazia, fica a 1ª passada.
+  - A verificação de citações e o reparo seguem como antes, sobre o texto revisado.
+  - A revisão não aparece no fluxo de tokens. É o mesmo caminho do reparo: o texto final chega no fim.
+- **`MAX_TOKENS` do redator:** de 1.000 para **1.500**.
+
+**A rodada f11d5b.**
+- Nas **150** de `golden_f105.csv`, com o candidato acumulado mais esta mudança. Inclui a rodada 3 da F11.4 (`ce7ab53`).
+- Gerar: `npm run avaliar:ablacao -- --degrau a6 --nome f11d5b-a6 --golden eval/golden_f105.csv`. Julgar só a correção.
+- **Aceite de desenvolvimento, o mesmo da rodada 1:** das 46 parciais da r2, **≥ 15 viram 1,0**, e **no máximo 5 das 70 certas da r2 caem**.
+- **Registrado antes de rodar:**
+  - a revisão custa uma geração a mais, e a latência é registrada (p50 e p95);
+  - a queda do multi-hop na f11d5 (0,71 → 0,42) é olhada de novo nesta rodada;
+  - se a correção nas 150 ficar abaixo da f11d5 (0,737), a revisão sai do candidato.
+
 ## Tabela de execuções (desenvolvimento)
 
 | Rodada | Data | Situação | Comando e notas |
@@ -262,7 +286,8 @@ O dono autorizou seguir para as próximas tarefas sem o "vai" dele nesta madruga
 | f11d4b-a6 | 30/11/2026 | **feita** (rodada 2 de 3) | Código `41c3166`, nas 5. 0 erros do sistema, 0 falhas do juiz. **Trecho do gabarito no `contexto`: 4/5** (na f11d4, 2/5). **Juiz igual à f11d4:** B030 1,0, B117 0,5, B002, B035 e B075 com 0. **Leitura:** o trecho chega, mas o redator não liga a tabela do nome às irmãs, que não repetem o nome, e diz "não encontrei". Na B002, a Selma tem dois currículos (p. 237: Comitê de Sustentabilidade, 2025/2027; p. 298: Comitê de Tecnologia, 2026/2028). A resposta pegou o da p. 237, e o gabarito pede o da p. 298. |
 | f11d4c-a6 | 30/11/2026 | registrada antes de rodar | **Rodada 3 de 3 da F11.4.** Mudança única: a tabela achada por nome e as irmãs da página viram **uma evidência só**. O texto é "Tabelas da p. N, na ordem da página (as linhas sem nome são da mesma pessoa ou do mesmo assunto da tabela com o nome):" e, depois, cada tabela com a sua descrição. Mesmo recorte e mesmos comandos, com o nome `f11d4c-a6`. O código é o candidato acumulado (`73353d8`, com a F11.5) mais esta mudança. A F11.5 muda o redator, e por isso a comparação com a f11d4b não isola esta mudança, o que fica registrado. Medida: o trecho no `contexto` e a nota do juiz. É a última rodada da F11.4. |
 | f11d7-a6 | 30/11/2026 | **feita**: aceite de desenvolvimento **cumprido** | Código `7e2daf6`, nas 21. 0 erros do sistema, 0 falhas do juiz. **B029, B055, B077 e B084 respondidas: 4/4** (estado `suficiente`; juiz: B029, B077 e B084 com 1,0, B055 com 0,5). **Fora do escopo recusadas: 17/17** (meta ≥ 16). A B084 (Selic e Copom), que o roteador recusava, agora responde "mais três aumentos", com a página 135-136. |
-| f11d5-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.5" acima. 150 perguntas, candidato acumulado. **Nota antes de rodar:** o acumulado inclui também a rodada 2 da F11.4 (tabelas irmãs, `41c3166`), que entrou depois deste pré-registro. Código da rodada: `73353d8`; aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. |
+| f11d5-a6 | 01/12/2026 | **feita**: aceite de desenvolvimento **não cumprido** (rodada 1 de 3) | Seção "F11.5" acima. 150 perguntas, candidato acumulado. **Nota antes de rodar:** o acumulado inclui também a rodada 2 da F11.4 (tabelas irmãs, `41c3166`), que entrou depois deste pré-registro. Código da rodada: `73353d8`; aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. **Resultado:** gerar 19:38–20:56, julgar até 21:20. 0 erros do sistema, 0 falhas do juiz. **Das 46 parciais da r2, 13 viram 1,0** (meta ≥ 15; na f11d3, 8). **Das 70 certas da r2, 6 caem** (limite 5): B059 para 0, B012, B099, B100, B110 e B113 para 0,5. **Correção nas 150: 0,737**, contra 0,713 na f11d3 e 0,62 na r2; a regra da f11d6 (correção abaixo da f11d3) não dispara. Por categoria, f11d5 contra f11d3: agregação 0,68 × 0,56; numérica 0,88 × 0,86; factual 0,70 × 0,67; temática 0,66 × 0,58; fora do escopo 1,00 × 1,00; **multi-hop 0,42 × 0,71** (cai). Latência: p50 26,9 s e p95 65,4 s, contra 25,5 s e 61,6 s. **Diagnóstico, depois da rodada:** (1) as respostas cresceram pouco (mediana 281 → 356 caracteres) e, das 33 parciais da r2 que seguem abaixo de 1,0, o juiz aponta **omissão de detalhe em 27**; em 8 casos conferidos (B021, B031, B057, B085, B103, B110, B113, B013), o detalhe omitido **está no `contexto`** em 7: a regra 5 sozinha não faz o redator trazer o detalhe; (2) **4 respostas foram cortadas no limite de 1.000 tokens** (B003, B054, B100, B108), e a B100 caiu por isso; (3) 41 respostas saíram idênticas às da f11d3 e 3 delas mudaram de nota (B085 e B113 caíram, B095 subiu): é variação do juiz, registrada, **sem desconto no aceite**; (4) 5 parciais viram "não encontrei" (B009, B034, B038, B043, B120), defeito de busca, fora desta tarefa. |
+| f11d5b-a6 | 01/12/2026 | registrada antes de rodar | Seção "F11.5, rodada 2" acima. **Rodada 2 de 3 da F11.5.** 150 perguntas, candidato acumulado (`ce7ab53`) mais a revisão de completude e `MAX_TOKENS` 1.500. Aceite: ≥ 15 das 46 parciais da r2 viram 1,0 e ≤ 5 das 70 certas caem. |
 
 ## Ressalvas já sabidas
 
