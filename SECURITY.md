@@ -1,13 +1,13 @@
-# Política de segurança
+# Security policy
 
-Este projeto roda 100% local (llama.cpp, llama-swap e Neo4j escutam só em `127.0.0.1`) e não tem versão em produção. Mesmo assim, falhas são bem-vindas.
+This project runs 100% locally (llama.cpp, llama-swap and Neo4j listen only on `127.0.0.1`) and has no production deployment. Even so, reports are welcome.
 
-## Como relatar
+## How to report
 
-Use o relato privado do GitHub: aba **Security** → **Report a vulnerability**. Não abra issue pública com detalhes de uma falha, e nunca cole chaves, senhas ou trechos de documentos confidenciais em issues.
+Use GitHub's private reporting: **Security** tab → **Report a vulnerability**. Do not open a public issue with details of a flaw, and never paste keys, passwords or excerpts of confidential documents into issues.
 
-## O que o repositório nunca contém
+## What the repository never contains
 
-- `.env`, chaves, tokens e senhas (o `.gitignore` os barra; `.env.example` traz só valores fictícios);
-- modelos (`.gguf`, `.safetensors`) e a pasta `data/`, que guarda o documento processado e o grafo;
-- trechos do documento-fonte além do necessário (veja o ADR-009).
+- `.env`, keys, tokens and passwords (`.gitignore` blocks them; `.env.example` has only dummy values);
+- models (`.gguf`, `.safetensors`) and the `data/` folder, which holds the processed document and the graph;
+- excerpts of the source document beyond what is needed (see ADR-009).

@@ -1,14 +1,14 @@
-## O que muda
+## What changes
 
-<!-- Uma ou duas frases. -->
+<!-- One or two sentences. -->
 
-## Tarefas do plano
+## Plan tasks
 
-<!-- Ex.: Closes #12 (F0.3). A issue só fecha pelo PR se a tarefa estiver [x] no ETAPAS.md. -->
+<!-- E.g.: Closes #12 (F0.3). The issue only closes through the PR if the task is [x] in ETAPAS.md. -->
 
-## Verificação
+## Verification
 
-- [ ] O critério de aceite da tarefa foi verificado (comando, métrica ou arquivo indicado)
-- [ ] `docs/ETAPAS.md` atualizado (`[~]` ou `[x]`) e `python tools/etapas.py check` passa
-- [ ] Decisão de arquitetura nova? Registrada em `docs/adr/`
-- [ ] Nada em `data/`, nenhum `.gguf` e nenhuma senha no commit
+- [ ] The task's acceptance criterion was verified (command, metric or file given)
+- [ ] `docs/ETAPAS.md` updated (`[~]` or `[x]`) and `python tools/etapas.py check` passes
+- [ ] New architecture decision? Recorded in `docs/adr/`
+- [ ] Nothing from `data/`, no `.gguf` and no password in the commit

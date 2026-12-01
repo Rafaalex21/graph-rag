@@ -1,28 +1,28 @@
-name: Tarefa avulsa
-description: Algo que surgiu fora do plano (as tarefas do plano nascem do docs/ETAPAS.md)
+name: Ad-hoc task
+description: Something that came up outside the plan (planned tasks are created from docs/ETAPAS.md)
 labels: []
 body:
   - type: dropdown
     id: fase
     attributes:
-      label: Fase relacionada
-      options: ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "Nenhuma"]
+      label: Related phase
+      options: ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "None"]
     validations:
       required: true
   - type: textarea
     id: descricao
     attributes:
-      label: O que precisa ser feito
+      label: What needs to be done
     validations:
       required: true
   - type: textarea
     id: aceite
     attributes:
-      label: Critério de aceite (verificável)
-      description: Um comando, uma métrica ou um arquivo que prove que acabou.
+      label: Acceptance criterion (verifiable)
+      description: A command, a metric or a file that proves it is done.
     validations:
       required: true
   - type: textarea
     id: notas
     attributes:
-      label: Notas
+      label: Notes
