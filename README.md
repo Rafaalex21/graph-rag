@@ -13,7 +13,7 @@ Based on *Essential GraphRAG* (Bratanič & Hane, Manning, 2025). Each layer was 
 **Videos (narrated in Portuguese):**
 
 - [Demo (1 min 8 s)](docs/video/demonstracao-rotas-cypher.webm): three real questions against the local stack, in the assistant screen with the developer view on. It shows the route the agent picks, the generated Cypher query and the citations opening the document at the page. The script and the checks were fixed before recording, in [`eval/f103-roteiro-video.md`](eval/f103-roteiro-video.md).
-- [Architecture (6 min 50 s)](docs/video/arquitetura.mp4): a narrated explainer covering indexing, the three graph layers, the agent with its critic, the models and the A0–A6 ablation ladder. It shows v1.0: the numbers it narrates are those of the v1 ladder. v1.1 adds a completeness review and code-computed counts after the writer, and is not in the video.
+- [Architecture (7 min 13 s)](docs/video/arquitetura.mp4): a narrated explainer covering indexing, the three graph layers, the agent with its critic, the models and the A0–A6 ablation ladder. A scene at 6:39 covers v1.1: the code-computed counts and the completeness review around the writer, and the blind-set result (0.67 → 0.82, at +14 s median latency).
 
 <sub>Excerpts shown: Banco do Brasil S.A., *Formulário de Referência 2026*, version 7, filed with the CVM. The document is not in this repository (see [ADR-009](docs/adr/ADR-009-documento.md)).</sub>
 

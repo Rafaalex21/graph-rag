@@ -59,7 +59,7 @@ Nas palavras do dono: "tudo bem a latência maior se a precisão aumentou".
 - É uma **decisão nova**, tomada depois de ver o número, e fica registrada como tal. **Não** é aceite da F11.8, que segue com o aceite não cumprido. O limite de 1,5 × não foi reescrito.
 - Consequência: a v1.1 vira a versão, com a tag `v1.1.0` no commit que registra esta decisão. A `v1.0.1` segue marcada como a referência anterior.
 - O custo fica publicado: p50 38,0 s contra 24,2 s e p95 111,7 s contra 47,6 s, nesta máquina.
-- O vídeo de arquitetura mostra a v1.0. O README avisa isso, e o vídeo não foi regravado.
+- O vídeo de arquitetura ganhou, em 02/12/2026, uma cena da v1.1 (S32b, de 6:39 a 7:02). Ela mostra as contas, a revisão e o resultado no conjunto cego. Só essa fala foi gerada de novo, e as outras 33 cenas não mudaram.
 
 ## Ressalvas
 

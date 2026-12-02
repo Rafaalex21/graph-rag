@@ -11,7 +11,7 @@ Baseado em *Essential GraphRAG* (Bratanič & Hane, Manning, 2025). Cada camada s
 **Vídeos:**
 
 - [Demonstração (1 min 8 s)](docs/video/demonstracao-rotas-cypher.webm): três perguntas reais contra a pilha local, na tela do assistente com a visão dev ligada. Mostra a rota que o agente escolhe, a consulta Cypher gerada e as citações abrindo o documento na página. O roteiro e as checagens foram fixados antes de gravar, em [`eval/f103-roteiro-video.md`](eval/f103-roteiro-video.md).
-- [Arquitetura (6 min 50 s)](docs/video/arquitetura.mp4): vídeo didático, narrado, que percorre a indexação, as três camadas do grafo, o agente com o crítico, os modelos e a escada de ablações A0–A6. Ele mostra a v1.0: os números narrados são os da escada da v1. A v1.1 acrescenta, depois do redator, uma revisão de completude e contas feitas por código, que não aparecem no vídeo.
+- [Arquitetura (7 min 13 s)](docs/video/arquitetura.mp4): vídeo didático, narrado, que percorre a indexação, as três camadas do grafo, o agente com o crítico, os modelos e a escada de ablações A0–A6. Uma cena em 6:39 mostra a v1.1: as contas feitas por código e a revisão de completude em volta do redator, e o resultado no conjunto cego (0,67 → 0,82, com 14 s a mais na mediana).
 
 <sub>Trechos exibidos: Banco do Brasil S.A., *Formulário de Referência 2026*, versão 7, protocolado na CVM. O documento não está neste repositório (ver [ADR-009](docs/adr/ADR-009-documento.md)).</sub>
 

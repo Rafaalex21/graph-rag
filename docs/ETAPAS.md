@@ -476,6 +476,10 @@
       - a tag `v1.1.0`, local, no commit que registra a decisão (o push é com o dono);
       - os READMEs dizem que a versão é a `v1.1.0`;
       - o vídeo ganhou no README o aviso de que mostra a v1.0 (não foi regravado).
+    - **Vídeo atualizado (02/12/2026), a pedido do dono:** uma cena nova, a S32b, entre o salto do A6 e o fecho, mostra as contas, a revisão e o resultado no conjunto cego.
+      - Só essa fala foi gerada de novo: ElevenLabs, mesma voz e mesmo modelo, 352 créditos. As outras 33 não mudaram.
+      - O vídeo passou de 6 min 50 s para 7 min 13 s, e o fecho diz `v1.1.0`.
+      - A marca `github.com/Rafaalex21` foi aplicada como antes. O aviso de "mostra a v1.0" saiu do README.
 - [x] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
   - aceite: rascunho revisado
   - **fechada (02/12/2026):** o dono respondeu "revisado e aprovado". As notas de revisão do fim do artigo foram tiradas, e o cabeçalho passou a dizer que o texto foi aprovado.
