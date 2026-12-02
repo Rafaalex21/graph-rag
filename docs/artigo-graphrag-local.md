@@ -1,6 +1,6 @@
 # GraphRAG 100% local numa GPU de 16 GB
 
-*Rascunho para revisão (F11.10). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 e da F11 em `eval/`. Onde o número é de uma execução só, está dito.*
+*Revisado e aprovado pelo dono em 02/12/2026 (F11.10). Todos os números vêm do repositório: `eval/resultados/v1.md`, os ADRs em `docs/adr/` e as medidas da F10 e da F11 em `eval/`. Onde o número é de uma execução só, está dito.*
 
 ---
 
@@ -266,10 +266,3 @@ Foram cinco gravações. As duas primeiras falharam pelo mesmo motivo, e ele vir
 ## Reproduzir
 
 Código, ADRs e medidas: este repositório. A versão atual é a `v1.1.0`. A escada e as 60/24 perguntas foram medidas na tag `v1.0.0`; a bateria de 150 tem uma rodada em cada versão, `v1.0.0` e `v1.0.1` (o conserto do reranker). O PDF não é redistribuído; ele é público no site da CVM (Formulário de Referência 2026, versão 7). Os passos estão no README. Os números saem de comandos que não chamam o LLM: `uv run python -m indexer.f95 v1` para a v1, e `uv run python -m indexer.f105 relatorio` para a bateria (os argumentos de cada rodada estão em `eval/f105-medida-bateria.md`), e `uv run python -m indexer.f11 relatorio` para a F11 (as execuções saem de `infra/rodar-f11.ps1`).
-
----
-
-*Notas para a revisão (apagar antes de publicar):*
-- *Conferir com o dono o tom da seção "Onde não chegou" e se as ressalvas sobre o golden ficam no corpo ou em nota.*
-- *Trechos do documento: só os curtos, com fonte citada (ADR-009).*
-- *A introdução passou a citar a F11 numa frase (revisão de 01/12, noite). Conferir com o dono.*

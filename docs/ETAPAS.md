@@ -476,8 +476,9 @@
       - a tag `v1.1.0`, local, no commit que registra a decisão (o push é com o dono);
       - os READMEs dizem que a versão é a `v1.1.0`;
       - o vídeo ganhou no README o aviso de que mostra a v1.0 (não foi regravado).
-- [~] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
+- [x] **F11.10** Artigo técnico: "GraphRAG 100% local numa GPU de 16 GB", com os números medidos
   - aceite: rascunho revisado
+  - **fechada (02/12/2026):** o dono respondeu "revisado e aprovado". As notas de revisão do fim do artigo foram tiradas, e o cabeçalho passou a dizer que o texto foi aprovado.
   - nota (30/11/2026): era a F10.4; passou para o fim da F11 por decisão do dono, para sair com os números finais
   - revisão (01/12/2026, noite): o artigo inteiro foi relido. Entraram uma frase da F11 na introdução e a lição da latência em "O que eu faria diferente". O aceite ("rascunho revisado") é a revisão do dono e continua em aberto.
   - andamento (01/12/2026, noite): seção nova "Uma última volta: a F11, com conjunto cego", com os números da F11.8 publicados como estão (aceite não cumprido pela latência; `v1.0.1` segue congelada), mais a linha em "Onde não chegou" e o comando de reprodução. Falta a revisão do dono.
